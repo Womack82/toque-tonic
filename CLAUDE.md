@@ -37,6 +37,7 @@
 - Après chaque commit, fais `git push` automatiquement, sans demander
   l'accord de l'utilisateur (demande faite le 15/11/2026). Le site GitHub
   Pages se met alors à jour tout seul.
+- **Pas de branche** (demande du 29/11/2026) : travaille, commite et pousse directement sur `main`, même si la session propose une branche `claude/…`. Ne crée ni branche ni pull request, sauf demande explicite.
 - Ne mets jamais une clé API dans un fichier suivi par Git sans le dire
   clairement à l'utilisateur. Aujourd'hui, la clé Gemini et l'adresse du
   relais sont gardées uniquement dans la mémoire de l'appareil (localStorage).
