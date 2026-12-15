@@ -7,7 +7,7 @@
 // téléphone continuera d'utiliser l'ancienne copie :
 // chaque changement ajoute 1 au second numéro : v1.0 → v1.1 → v1.2…
 // ⚠️ Change aussi VERSION en haut de app.js (affichée dans Réglages).
-const NOM_CACHE = "toque-tonic-v1.21";
+const NOM_CACHE = "toque-tonic-v1.22";
 
 // ⚠️ Si un seul de ces fichiers est introuvable, rien n'est mis en cache
 // (l'app ne marchera pas hors ligne) : vérifier chaque chemin.
@@ -36,10 +36,12 @@ const FICHIERS = [
   "icons/icone-32.png",
 ];
 
-// À l'installation : on met tous les fichiers en cache
+// À l'installation : on met tous les fichiers en cache.
+// cache: "reload" : chaque fichier est redemandé au site, jamais pris dans
+// la mémoire du navigateur (GitHub Pages la garde 10 min).
 self.addEventListener("install", (evenement) => {
   evenement.waitUntil(
-    caches.open(NOM_CACHE).then((cache) => cache.addAll(FICHIERS))
+    caches.open(NOM_CACHE).then((cache) => cache.addAll(FICHIERS.map((fichier) => new Request(fichier, { cache: "reload" }))))
   );
   self.skipWaiting();
 });

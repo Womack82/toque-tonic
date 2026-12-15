@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.21";
+const VERSION = "v1.22";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -3008,9 +3008,36 @@ allerA("accueil");
 demanderConservation();
 rangerAnciennesPhotos();
 
-// Enregistre le service worker (permet le fonctionnement hors ligne)
+// Enregistre le service worker (permet le fonctionnement hors ligne).
+// Mise à jour immédiate : on cherche une nouvelle version à l'ouverture et à
+// chaque retour dans l'app ; dès qu'elle est prête, la page se recharge seule.
+// Jamais pendant une saisie : on attend alors le prochain retour dans l'app.
 if ("serviceWorker" in navigator) {
+  let dejaInstallee = Boolean(navigator.serviceWorker.controller);
+  let nouvelleVersionPrete = false;
+  const saisieEnCours = () =>
+    Boolean(document.querySelector("dialog[open]")) ||
+    Boolean(document.activeElement?.matches("input, textarea, select"));
+  const rechargerSiPossible = () => {
+    if (!nouvelleVersionPrete || saisieEnCours()) return;
+    nouvelleVersionPrete = false;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!dejaInstallee) {
+      dejaInstallee = true; // toute première installation : rien à recharger
+      return;
+    }
+    nouvelleVersionPrete = true;
+    rechargerSiPossible();
+  });
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible") return;
+    rechargerSiPossible();
+    const inscription = await navigator.serviceWorker.getRegistration();
+    inscription?.update().catch(() => {}); // hors ligne : on réessaiera
+  });
   navigator.serviceWorker
-    .register("service-worker.js")
+    .register("service-worker.js", { updateViaCache: "none" })
     .catch((erreur) => console.error("Service worker non enregistré :", erreur));
 }

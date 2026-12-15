@@ -48,6 +48,10 @@
   `service-worker.js`. Sinon, le téléphone continue d'utiliser l'ancienne copie.
 - Change en même temps `VERSION` en haut de `app.js` : c'est le numéro affiché
   en haut des Réglages, et il doit rester identique à celui du cache.
+- **Mise à jour immédiate** (demande du 15/12/2026) : une nouvelle version doit
+  être visible dès que l'app est relancée. Ne pas retirer `cache: "reload"`
+  (`service-worker.js`) ni le rechargement automatique à la fin de `app.js`
+  (`controllerchange`, jamais pendant une saisie).
 - Numérotation : première version **v1.0**. Chaque changement, quel qu'il
   soit (nouvelle demande ou retouche), ajoute 1 au second numéro :
   v1.0 → v1.1 → v1.2…
