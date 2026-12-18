@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.25";
+const VERSION = "v1.26";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -2351,7 +2351,7 @@ iaAnalyser.addEventListener("click", () => {
     return;
   }
   const photos = iaPhotos.map((photo) => photo.fichier);
-  lancerAppelIa("Analyse en cours… (45 secondes au plus)", "saisie", iaMessage, async (signal) => {
+  lancerAppelIa("Analyse en cours… (1 min 30 au plus)", "saisie", iaMessage, async (signal) => {
     const fiche = await analyserAvecGemini({ type: iaType, photos, texte, reseauSocial: iaDepart.reseauSocial }, signal);
     if (signal.aborted) throw new ErreurIa("annule");
     remplirBrouillonIa(fiche, true);
@@ -2523,7 +2523,7 @@ document.getElementById("ia-reverifier").addEventListener("click", () => {
     etapes: b.etapes,
     notes: b.note,
   };
-  lancerAppelIa("Revérification en cours… (45 secondes au plus)", "brouillon", iaMessageBrouillon, async (signal) => {
+  lancerAppelIa("Revérification en cours… (1 min 30 au plus)", "brouillon", iaMessageBrouillon, async (signal) => {
     const corrigee = await reverifierAvecGemini(fiche, signal);
     if (signal.aborted) throw new ErreurIa("annule");
     remplirBrouillonIa(corrigee, false);

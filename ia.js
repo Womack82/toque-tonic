@@ -22,7 +22,7 @@ const CLE_MODELE_GEMINI = "toque-tonic-modele-gemini";
 // Rapide et peu coûteux ; modifiable dans Réglages → IA (Gemini)
 const MODELE_GEMINI_DEFAUT = "gemini-3.5-flash";
 const ADRESSE_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/";
-const DELAI_GEMINI = 45000; // 45 secondes
+const DELAI_GEMINI = 90000; // 90 secondes (texte long à traduire : 45 s ne suffisaient pas, v1.26)
 
 const LIMITES_IA = {
   photos: 6,
@@ -78,7 +78,7 @@ const MESSAGES_IA = {
   region: "Gemini refuse la demande avec cette clé (offre non disponible pour ce compte ou ce pays).",
   surcharge: "Gemini est surchargé pour le moment. Réessaie dans quelques instants.",
   reseau: "Impossible de joindre Gemini. Vérifie la connexion internet.",
-  delai: "Gemini n'a pas répondu dans les 45 secondes. Réessaie, peut-être avec moins de photos.",
+  delai: "Gemini n'a pas répondu dans les 90 secondes. Réessaie dans un moment (avec moins de photos s'il y en a beaucoup).",
   annule: "Analyse annulée. Rien n'a été perdu.",
   requete: "Gemini n'a pas accepté la demande. Essaie avec d'autres photos ou un texte plus court.",
   image: "Impossible de lire cette image sur cet appareil (format non pris en charge).",
@@ -284,9 +284,13 @@ async function verifierGemini(cle, modele) {
 async function demanderFicheGemini(morceaux, consigne, signalAnnuler) {
   const cle = lireCleGemini();
   if (!cle) throw new ErreurIa("pas-de-cle");
+  const modele = lireModeleGemini();
+  // Modèles Gemini 3 : réflexion « faible », bien plus rapide et suffisante
+  // pour recopier une recette (ce réglage n'existe pas sur les autres modèles)
+  const reflexion = /^gemini-3/.test(modele) ? { thinkingConfig: { thinkingLevel: "low" } } : {};
   const donnees = await requeteGemini({
     cle,
-    modele: lireModeleGemini(),
+    modele,
     chemin: ":generateContent",
     signalAnnuler,
     corps: {
@@ -296,6 +300,7 @@ async function demanderFicheGemini(morceaux, consigne, signalAnnuler) {
         temperature: 0.2,
         responseMimeType: "application/json",
         responseSchema: SCHEMA_FICHE_IA,
+        ...reflexion,
       },
     },
   });
