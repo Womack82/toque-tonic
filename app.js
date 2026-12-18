@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.24";
+const VERSION = "v1.25";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -1108,6 +1108,7 @@ const DELAI_APIFY = 100000; // 100 s : Apify abandonne lui-même au bout de 90 s
 const TEXTE_BOUTON_APIFY = "Lecture en cours… (1 minute au plus)";
 const MESSAGE_RESEAU_SOCIAL = "Instagram et Facebook ne laissent pas lire leurs publications. Copie la légende (menu « … » de la publication) ou fais des captures d'écran de la vidéo, puis touche « Photos et texte (IA) ». Le lien restera enregistré comme source. Pour un import automatique, ajoute une clé dans Réglages → Apify.";
 const MESSAGE_RESEAU_SOCIAL_APIFY = "Lien Instagram ou Facebook : touche « Importer depuis le lien ». Apify lit la publication (jusqu'à une minute), puis l'IA prépare la fiche.";
+const MESSAGE_PAS_DE_GEMINI_RESEAU = "Ajoute d'abord ta clé Gemini dans Réglages → IA (Gemini) : c'est elle qui transforme la publication en fiche. Sans elle, Apify lirait le texte pour rien.";
 const MESSAGE_PAS_DE_TEXTE = "Je n'ai pas trouvé de texte dans cette publication : la recette est peut-être seulement dans la vidéo. Fais des captures d'écran, puis touche « Photos et texte (IA) ».";
 
 function estReseauSocial(lien) {
@@ -1123,6 +1124,11 @@ function estInstagram(lien) {
 
 // Lien collé : avec une clé Apify, on conseille « Importer » ; sinon l'IA
 function conseillerIaPourReseauSocial() {
+  if (lireCle(CLE_APIFY) !== "" && lireCleGemini() === "") {
+    afficherMessage(MESSAGE_PAS_DE_GEMINI_RESEAU, false, messageImport);
+    mettreEnAvant(null);
+    return;
+  }
   if (lireCle(CLE_APIFY) !== "") {
     afficherMessage(MESSAGE_RESEAU_SOCIAL_APIFY, true, messageImport);
     mettreEnAvant(boutonImporterLien);
@@ -1203,7 +1209,7 @@ function departDepuisAjout() {
 // le calque de l'IA s'ouvre avec ce texte et l'analyse démarre toute seule
 async function importerReseauSocial(lien) {
   const cle = lireCle(CLE_APIFY);
-  if (cle === "") {
+  if (cle === "" || lireCleGemini() === "") {
     conseillerIaPourReseauSocial();
     return;
   }
@@ -1237,10 +1243,10 @@ async function importerReseauSocial(lien) {
     return;
   }
   const type = categorieChoisie();
-  const depart = { ...departDepuisAjout(), texte };
+  const depart = { ...departDepuisAjout(), texte, reseauSocial: true };
   fermerAjout();
   ouvrirIa(type, depart);
-  iaAnalyser.click(); // sans clé Gemini, l'écran de l'IA l'explique
+  iaAnalyser.click();
 }
 
 async function importerDepuisLien() {
@@ -2065,6 +2071,10 @@ const iaChargementTexte = document.getElementById("ia-chargement-texte");
 const iaBrouillon = document.getElementById("ia-brouillon");
 const iaAvertissements = document.getElementById("ia-avertissements");
 const iaListeAvertissements = document.getElementById("ia-liste-avertissements");
+const iaManquants = document.getElementById("ia-manquants");
+const iaListeManquants = document.getElementById("ia-liste-manquants");
+const iaManquantsVu = document.getElementById("ia-manquants-vu");
+const iaEnregistrer = document.getElementById("ia-enregistrer");
 const iaMessageBrouillon = document.getElementById("ia-message-brouillon");
 const iaBlocPhoto = document.getElementById("ia-bloc-photo");
 const iaGarderPhoto = document.getElementById("ia-garder-photo");
@@ -2138,6 +2148,7 @@ function viderIa() {
   iaPhotoChoisie = 0;
   for (const zone of [iaMessage, iaMessagePhotos, iaMessageBrouillon]) zone.hidden = true;
   afficherAvertissementsIa([]);
+  afficherManquantsIa([]);
   afficherMiniaturesIa();
   majAnalyserIa();
 }
@@ -2151,7 +2162,7 @@ function ouvrirIa(type, depart = {}) {
   iaLien.value = depart.lien || "";
   iaTexte.value = (depart.texte || "").slice(0, LIMITES_IA.texte);
   majAnalyserIa();
-  iaDepart = { titre: depart.titre || "", note: depart.note || "" };
+  iaDepart = { titre: depart.titre || "", note: depart.note || "", reseauSocial: depart.reseauSocial === true };
   montrerVueIa("saisie");
   verrouillerPage();
   pageIa.showModal();
@@ -2341,7 +2352,7 @@ iaAnalyser.addEventListener("click", () => {
   }
   const photos = iaPhotos.map((photo) => photo.fichier);
   lancerAppelIa("Analyse en cours… (45 secondes au plus)", "saisie", iaMessage, async (signal) => {
-    const fiche = await analyserAvecGemini({ type: iaType, photos, texte }, signal);
+    const fiche = await analyserAvecGemini({ type: iaType, photos, texte, reseauSocial: iaDepart.reseauSocial }, signal);
     if (signal.aborted) throw new ErreurIa("annule");
     remplirBrouillonIa(fiche, true);
   });
@@ -2356,6 +2367,23 @@ function afficherAvertissementsIa(liste) {
   }));
   iaAvertissements.hidden = liste.length === 0;
 }
+
+// Informations manquantes : liste, case à cocher, et « Enregistrer »
+// bloqué tant que la case n'est pas cochée
+function afficherManquantsIa(liste) {
+  iaListeManquants.replaceChildren(...liste.map((texte) => {
+    const li = document.createElement("li");
+    li.textContent = texte;
+    return li;
+  }));
+  iaManquants.hidden = liste.length === 0;
+  iaManquantsVu.checked = false;
+  majEnregistrerIa();
+}
+function majEnregistrerIa() {
+  iaEnregistrer.disabled = !iaManquants.hidden && !iaManquantsVu.checked;
+}
+iaManquantsVu.addEventListener("change", majEnregistrerIa);
 
 // Cuisson pour une recette ; verre, méthode, alcool de base pour un cocktail
 function majTypeBrouillonIa() {
@@ -2431,6 +2459,7 @@ function remplirBrouillonIa(fiche, premiere) {
   }
   if (premiere || fiche.etapes.length) iaB.etapes.value = fiche.etapes.join("\n");
   afficherAvertissementsIa(avertissements);
+  afficherManquantsIa(fiche.manquants);
   majTypeBrouillonIa();
   afficherChoixPhotoIa();
   iaMessageBrouillon.hidden = true;
@@ -2509,7 +2538,7 @@ document.getElementById("ia-retour-saisie").addEventListener("click", () => {
 // « Enregistrer » : crée la fiche, puis l'ouvre
 iaBrouillon.addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
-  if (iaEnregistrement) return;
+  if (iaEnregistrement || iaEnregistrer.disabled) return;
   iaMessageBrouillon.hidden = true;
   const b = lireBrouillonIa();
   if (b.erreur) {

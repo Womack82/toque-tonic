@@ -171,11 +171,12 @@ const SCHEMA_FICHE_IA = {
     etapes: { type: "ARRAY", items: { type: "STRING" } },
     notes: { type: "STRING" },
     avertissements: { type: "ARRAY", items: { type: "STRING" } },
+    manquants: { type: "ARRAY", items: { type: "STRING" } },
   },
   required: ["type", "titre", "portions", "tempsPreparation", "tempsCuisson", "verre", "methode",
-    "alcoolBase", "ingredients", "etapes", "notes", "avertissements"],
+    "alcoolBase", "ingredients", "etapes", "notes", "avertissements", "manquants"],
   propertyOrdering: ["type", "titre", "portions", "tempsPreparation", "tempsCuisson", "verre", "methode",
-    "alcoolBase", "ingredients", "etapes", "notes", "avertissements"],
+    "alcoolBase", "ingredients", "etapes", "notes", "avertissements", "manquants"],
 };
 
 // Règles communes aux deux consignes (format de la réponse)
@@ -188,7 +189,18 @@ const REGLES_FORMAT_IA = `Règles de format :
 - Temps en minutes. portions : nombre de personnes (ou de verres pour un cocktail).
 - Recette : "verre", "methode" et "alcoolBase" vides. Cocktail : "tempsCuisson" à null ; "verre" (tumbler, coupe…), "methode" (shaker, direct dans le verre, verre à mélange…), "alcoolBase" (rhum, gin…).
 - notes : conseils, variantes ou remarques présents dans les sources, sinon "".
-- avertissements : phrases courtes en français (texte illisible, information douteuse, conflit…), sinon [].`;
+- avertissements : phrases courtes en français (texte illisible, information douteuse, conflit…), sinon [].
+- manquants : une phrase courte par information utile absente ou imprécise dans les sources, que la personne devra compléter elle-même : dose absente ou vague (« poignée », « grosse cuillère », « selon le goût »), temps de cuisson ou température du four non indiqués, nombre de portions inconnu, étape sous-entendue (par exemple la cuisson des pâtes). Exemple : « Dose de persil imprécise (« une poignée ») ». Ne complète jamais toi-même ces informations. Rien ne manque : [].`;
+
+// Ajout à la consigne quand le texte vient d'une publication Instagram ou Facebook
+const CONSIGNE_RESEAU_SOCIAL_IA = `Le texte collé est la légende d'une publication Instagram ou Facebook.
+- Ignore tout ce qui n'est pas la recette : émojis, hashtags, mentions (@…), appels à commenter, à partager ou à s'abonner, lignes de points ou de séparation, phrases publicitaires.
+- Calories, macros (protéines, glucides, lipides) et conseils de l'auteur vont dans "notes", jamais dans les ingrédients.
+- Écris toute la fiche en français, même si la publication est dans une autre langue ; garde le nom d'origine de la recette dans le titre si c'est un nom propre ou connu, sinon traduis-le.
+- Unités : tsp ou teaspoon → c. à café ; tbsp ou tablespoon → c. à soupe ; garde g, kg, ml, cl, l tels quels.
+- ingredients : un ingrédient par élément, avec sa dose dès qu'elle est écrite quelque part (dans la liste ou au milieu d'une phrase). Une précision (« coupé en dés », « ou paprika fumé ») reste dans "nom".
+- etapes : réécris la préparation en étapes claires, à l'infinitif (« Faire revenir les lardons »), une action par étape, en gardant les temps, les feux et les températures indiqués. Si la recette a plusieurs parties (par exemple une sauce et une garniture), commence chaque partie par un titre "# Nom de la partie".
+- N'invente aucune dose, aucun temps, aucune étape : ce qui manque va dans "manquants".`;
 
 const CONSIGNE_ANALYSE_IA = `Tu lis une recette de cuisine ou de cocktail à partir de photos et / ou d'un texte collé.
 Ces éléments décrivent une seule recette (ou un seul cocktail). Fusionne-les, ne duplique pas les informations, et n'invente rien.
@@ -301,7 +313,7 @@ async function demanderFicheGemini(morceaux, consigne, signalAnnuler) {
 }
 
 // Analyse : photos (fichiers JPEG déjà réduits) et texte collé, dans l'ordre d'ajout
-async function analyserAvecGemini({ type, photos, texte }, signalAnnuler) {
+async function analyserAvecGemini({ type, photos, texte, reseauSocial = false }, signalAnnuler) {
   const morceaux = [{ text: `Catégorie choisie dans l'app : ${type}.` }];
   for (let i = 0; i < photos.length; i++) {
     const dataUrl = await fichierEnDataUrl(photos[i]);
@@ -309,7 +321,8 @@ async function analyserAvecGemini({ type, photos, texte }, signalAnnuler) {
     morceaux.push({ inlineData: { mimeType: "image/jpeg", data: dataUrl.slice(dataUrl.indexOf(",") + 1) } });
   }
   if (texte) morceaux.push({ text: `Texte collé :\n${texte}` });
-  const brut = await demanderFicheGemini(morceaux, CONSIGNE_ANALYSE_IA, signalAnnuler);
+  const consigne = reseauSocial ? `${CONSIGNE_ANALYSE_IA}\n\n${CONSIGNE_RESEAU_SOCIAL_IA}` : CONSIGNE_ANALYSE_IA;
+  const brut = await demanderFicheGemini(morceaux, consigne, signalAnnuler);
   const fiche = nettoyerFicheIa(brut, type);
   if (!fiche) throw new ErreurIa("illisible");
   return fiche;
@@ -329,7 +342,7 @@ async function reverifierAvecGemini(fiche, signalAnnuler) {
 // l'app. Renvoie null si rien d'utile n'a été trouvé.
 // Résultat : { type, titre, portions, tempsPreparation, tempsCuisson,
 //   verre, methode, alcoolBase, ingredients: [{ ligne, detail }],
-//   etapes: [textes], notes, avertissements: [textes] }
+//   etapes: [textes], notes, avertissements: [textes], manquants: [textes] }
 function nettoyerFicheIa(brut, typeDemande) {
   if (typeof brut !== "object" || brut === null || Array.isArray(brut)) return null;
   const texte = (valeur, max) => (typeof valeur === "string" || typeof valeur === "number" ? texteSimple(String(valeur)).slice(0, max) : "");
@@ -382,6 +395,10 @@ function nettoyerFicheIa(brut, typeDemande) {
     etapes,
     notes: texte(brut.notes, LIMITES_IA.longueurNotes),
     avertissements: liste(brut.avertissements)
+      .map((a) => texte(a, LIMITES_IA.longueurAvertissement))
+      .filter(Boolean)
+      .slice(0, LIMITES_IA.avertissements),
+    manquants: liste(brut.manquants)
       .map((a) => texte(a, LIMITES_IA.longueurAvertissement))
       .filter(Boolean)
       .slice(0, LIMITES_IA.avertissements),

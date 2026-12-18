@@ -704,6 +704,15 @@
           <strong>À vérifier</strong>
           <ul id="ia-liste-avertissements"></ul>
         </div>
+        <!-- Informations absentes de la publication : à confirmer avant d'enregistrer -->
+        <div id="ia-manquants" class="ia-avertissements ia-manquants" role="status" hidden>
+          <strong>À compléter avant d'enregistrer</strong>
+          <ul id="ia-liste-manquants"></ul>
+          <label class="ia-case">
+            <input type="checkbox" id="ia-manquants-vu">
+            <span>J'ai vérifié et complété ces informations</span>
+          </label>
+        </div>
         <p class="aide ia-aide-brouillon">Brouillon : rien n'est enregistré tant que tu n'as pas touché « Enregistrer ».</p>
 
         <div class="fiche-bloc verre edition-recette">
@@ -766,7 +775,7 @@
 
         <p id="ia-message-brouillon" class="message" role="status" hidden></p>
         <div class="boutons-actions ia-boutons">
-          <button type="submit" class="bouton-action principal">Enregistrer</button>
+          <button type="submit" id="ia-enregistrer" class="bouton-action principal">Enregistrer</button>
           <button type="button" id="ia-reverifier" class="bouton-contour">Revérifier avec l'IA</button>
           <button type="button" id="ia-retour-saisie" class="bouton-action">Retour aux photos et au texte</button>
         </div>

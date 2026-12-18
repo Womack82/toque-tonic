@@ -1597,6 +1597,8 @@ select.champ-saisie {
 }
 .ia-avertissements ul { margin: 6px 0 0; padding-left: 20px; }
 .ia-avertissements li + li { margin-top: 4px; }
+.ia-manquants { margin-top: 12px; }
+.ia-manquants .ia-case { margin-top: 8px; }
 
 /* Case « Garder une photo » (44 px de haut) */
 form.edition .ia-case input,
