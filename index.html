@@ -159,6 +159,15 @@
           </span>
           <svg viewBox="0 0 24 24" class="icone-svg chevron" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
         </button>
+        <button type="button" class="ligne-reglage" data-vue="apify">
+          <!-- Bulle de message (réseaux sociaux) -->
+          <span class="ligne-icone"><svg viewBox="0 0 24 24" class="icone-svg" aria-hidden="true"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3v-3H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z M8 9h8 M8 12h5"/></svg></span>
+          <span class="ligne-textes">
+            <span class="ligne-titre">Apify</span>
+            <span class="ligne-sous-titre">Import depuis Instagram et Facebook</span>
+          </span>
+          <svg viewBox="0 0 24 24" class="icone-svg chevron" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
         <button type="button" class="ligne-reglage" data-vue="gemini">
           <!-- Étincelles -->
           <span class="ligne-icone"><svg viewBox="0 0 24 24" class="icone-svg" aria-hidden="true"><path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8z M18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg></span>
@@ -225,6 +234,30 @@
             <button type="button" id="bouton-effacer-relais">Effacer</button>
           </div>
           <p id="message-relais" class="message" role="status" hidden></p>
+        </form>
+      </div>
+
+      <!-- Apify (Instagram, Facebook) : clé (jamais réaffichée), gardée sur cet appareil -->
+      <div id="vue-apify" hidden>
+        <form id="formulaire-apify" class="sauvegarde" novalidate>
+          <p class="aide">
+            Clé API Apify, pour importer une recette depuis un lien Instagram ou
+            Facebook (apify.com → Settings → API &amp; Integrations → « Create a new token »).
+            Apify lit le texte de la publication, puis l'IA Gemini en fait une fiche :
+            il faut donc aussi une clé Gemini. Environ un demi-centime par import,
+            sur le crédit gratuit d'Apify. La clé est gardée uniquement dans la mémoire
+            de cet appareil : jamais envoyée sur GitHub, jamais mise dans les exports,
+            jamais réaffichée.
+          </p>
+          <p id="etat-apify" class="aide"></p>
+          <label for="champ-cle-apify" class="etiquette">Clé Apify</label>
+          <input id="champ-cle-apify" class="champ-reglage" type="password" autocomplete="off"
+                 autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="apify_api_…">
+          <div class="boutons-sauvegarde">
+            <button type="submit" id="bouton-enregistrer-apify">Enregistrer</button>
+            <button type="button" id="bouton-effacer-apify">Effacer la clé</button>
+          </div>
+          <p id="message-apify" class="message" role="status" hidden></p>
         </form>
       </div>
 

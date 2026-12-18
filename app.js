@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.23";
+const VERSION = "v1.24";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -801,6 +801,7 @@ const VUES = {
   prenom: { titre: "Prénom", bloc: document.getElementById("vue-prenom") },
   sauvegarde: { titre: "Sauvegarde", bloc: document.getElementById("vue-sauvegarde") },
   relais: { titre: "Relais", bloc: document.getElementById("vue-relais") },
+  apify: { titre: "Apify", bloc: document.getElementById("vue-apify") },
   gemini: { titre: "IA (Gemini)", bloc: document.getElementById("vue-gemini") },
 };
 
@@ -1093,10 +1094,21 @@ function echecImport(texte) {
 }
 
 // Instagram et Facebook : pages fermées aux visiteurs automatiques et sans
-// fiche recette structurée, le relais ne peut rien en tirer. On n'essaie
-// donc pas : on explique tout de suite comment passer par l'IA.
+// fiche recette structurée, le relais ne peut rien en tirer. Avec une clé
+// Apify (Réglages → Apify), un robot d'Apify lit le texte de la publication,
+// puis l'IA Gemini en fait une fiche. Sans clé, on explique comment passer
+// par « Photos et texte (IA) ».
 const SITES_SANS_IMPORT = ["instagram.com", "instagr.am", "facebook.com", "fb.com", "fb.watch"];
-const MESSAGE_RESEAU_SOCIAL = "Instagram et Facebook ne laissent pas lire leurs publications. Copie la légende (menu « … » de la publication) ou fais des captures d'écran de la vidéo, puis touche « Photos et texte (IA) ». Le lien restera enregistré comme source.";
+const CLE_APIFY = "toque-tonic-cle-apify";
+const ADRESSE_APIFY = "https://api.apify.com/v2/";
+// Robots officiels d'Apify (testés le 18/12/2026 avec des liens de partage)
+const ROBOT_INSTAGRAM = "apify~instagram-scraper";
+const ROBOT_FACEBOOK = "apify~facebook-posts-scraper";
+const DELAI_APIFY = 100000; // 100 s : Apify abandonne lui-même au bout de 90 s
+const TEXTE_BOUTON_APIFY = "Lecture en cours… (1 minute au plus)";
+const MESSAGE_RESEAU_SOCIAL = "Instagram et Facebook ne laissent pas lire leurs publications. Copie la légende (menu « … » de la publication) ou fais des captures d'écran de la vidéo, puis touche « Photos et texte (IA) ». Le lien restera enregistré comme source. Pour un import automatique, ajoute une clé dans Réglages → Apify.";
+const MESSAGE_RESEAU_SOCIAL_APIFY = "Lien Instagram ou Facebook : touche « Importer depuis le lien ». Apify lit la publication (jusqu'à une minute), puis l'IA prépare la fiche.";
+const MESSAGE_PAS_DE_TEXTE = "Je n'ai pas trouvé de texte dans cette publication : la recette est peut-être seulement dans la vidéo. Fais des captures d'écran, puis touche « Photos et texte (IA) ».";
 
 function estReseauSocial(lien) {
   let hote;
@@ -1104,9 +1116,131 @@ function estReseauSocial(lien) {
   return SITES_SANS_IMPORT.some((site) => hote === site || hote.endsWith("." + site));
 }
 
+function estInstagram(lien) {
+  const hote = domaine(lien);
+  return ["instagram.com", "instagr.am"].some((site) => hote === site || hote.endsWith("." + site));
+}
+
+// Lien collé : avec une clé Apify, on conseille « Importer » ; sinon l'IA
 function conseillerIaPourReseauSocial() {
+  if (lireCle(CLE_APIFY) !== "") {
+    afficherMessage(MESSAGE_RESEAU_SOCIAL_APIFY, true, messageImport);
+    mettreEnAvant(boutonImporterLien);
+    return;
+  }
   afficherMessage(MESSAGE_RESEAU_SOCIAL, false, messageImport);
   mettreEnAvant(boutonOuvrirIa);
+}
+
+// Erreur Apify avec un code simple : « cle », « credit », « reseau »
+class ErreurApify extends Error {
+  constructor(code) {
+    super(code);
+    this.code = code;
+  }
+}
+const MESSAGES_APIFY = {
+  cle: "Apify refuse la clé enregistrée. Vérifie-la dans Réglages → Apify.",
+  credit: "Le crédit Apify est épuisé pour ce mois-ci.",
+  reseau: "Impossible de joindre Apify (pas de connexion, ou lecture trop longue).",
+};
+
+// Demande à Apify le texte d'une publication Instagram ou Facebook.
+// Renvoie le texte (peut être vide), ou lance ErreurApify.
+// La clé part dans l'en-tête « Authorization », jamais dans l'adresse.
+async function lireTexteReseauSocial(lien, cle, signal) {
+  const instagram = estInstagram(lien);
+  const adresse = new URL(`acts/${instagram ? ROBOT_INSTAGRAM : ROBOT_FACEBOOK}/run-sync-get-dataset-items`, ADRESSE_APIFY);
+  adresse.searchParams.set("timeout", "90");
+  adresse.searchParams.set("maxTotalChargeUsd", "0.05"); // jamais plus de 5 centimes par import
+  const entree = instagram
+    ? { directUrls: [lien], resultsType: "posts", resultsLimit: 1 }
+    : { startUrls: [{ url: lien }], resultsLimit: 1 };
+  let reponse;
+  try {
+    reponse = await fetch(adresse, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${cle}` },
+      body: JSON.stringify(entree),
+      signal,
+      credentials: "omit",
+      cache: "no-store",
+    });
+  } catch {
+    throw new ErreurApify("reseau");
+  }
+  if (reponse.status === 401 || reponse.status === 403) throw new ErreurApify("cle");
+  if (reponse.status === 402) throw new ErreurApify("credit");
+  if (!reponse.ok) throw new ErreurApify("reseau");
+  let resultats;
+  try {
+    resultats = await reponse.json();
+  } catch {
+    throw new ErreurApify("reseau");
+  }
+  const premier = Array.isArray(resultats) ? resultats[0] : null;
+  if (!premier || typeof premier !== "object") return "";
+  // Instagram : « caption » ; Facebook : « message.text » (ou « text »)
+  const texte = instagram
+    ? premier.caption
+    : (premier.message && premier.message.text) || premier.text;
+  return typeof texte === "string" ? texte.trim() : "";
+}
+
+// Ce qui a été tapé dans le calque d'ajout, pour le calque de l'IA.
+// Un titre qui n'est que le nom du site (« instagram.com ») ne suit pas.
+function departDepuisAjout() {
+  const lien = lienValide(champLien.value) || "";
+  const titre = champTitre.value.trim();
+  return {
+    titre: lien && titre === domaine(lien) ? "" : titre,
+    lien,
+    note: champNote.value.trim().slice(0, LONGUEUR_MAX_NOTE),
+  };
+}
+
+// « Importer » sur un lien Instagram ou Facebook : Apify lit le texte, puis
+// le calque de l'IA s'ouvre avec ce texte et l'analyse démarre toute seule
+async function importerReseauSocial(lien) {
+  const cle = lireCle(CLE_APIFY);
+  if (cle === "") {
+    conseillerIaPourReseauSocial();
+    return;
+  }
+  const numero = ++numeroImport;
+  recetteImportee = null;
+  boutonImporterLien.disabled = true;
+  boutonImporterLien.textContent = TEXTE_BOUTON_APIFY;
+
+  let texte = "";
+  let erreur = null;
+  const controle = new AbortController();
+  const minuteur = setTimeout(() => controle.abort(), DELAI_APIFY);
+  try {
+    texte = await lireTexteReseauSocial(lien, cle, controle.signal);
+  } catch (e) {
+    erreur = e instanceof ErreurApify ? e.code : "reseau";
+  } finally {
+    clearTimeout(minuteur);
+  }
+  if (numero !== numeroImport) return; // calque fermé ou autre import lancé entre-temps
+
+  boutonImporterLien.disabled = false;
+  boutonImporterLien.textContent = TEXTE_BOUTON_IMPORT;
+  if (erreur) {
+    echecImport(MESSAGES_APIFY[erreur]);
+    return;
+  }
+  if (!texte) {
+    afficherMessage(MESSAGE_PAS_DE_TEXTE, false, messageImport);
+    mettreEnAvant(boutonOuvrirIa);
+    return;
+  }
+  const type = categorieChoisie();
+  const depart = { ...departDepuisAjout(), texte };
+  fermerAjout();
+  ouvrirIa(type, depart);
+  iaAnalyser.click(); // sans clé Gemini, l'écran de l'IA l'explique
 }
 
 async function importerDepuisLien() {
@@ -1120,7 +1254,7 @@ async function importerDepuisLien() {
     return;
   }
   if (estReseauSocial(lien)) {
-    conseillerIaPourReseauSocial();
+    await importerReseauSocial(lien);
     return;
   }
   const relais = lireCle(CLE_RELAIS);
@@ -2043,17 +2177,10 @@ pageIa.addEventListener("close", () => {
 });
 
 // Depuis le calque d'ajout d'une recette ou d'un cocktail : le titre, le
-// lien et la note suivent.
-// Un titre qui n'est que le nom du site (« instagram.com ») ne suit pas.
+// lien et la note suivent (voir departDepuisAjout).
 boutonOuvrirIa.addEventListener("click", () => {
   const type = categorieChoisie();
-  const lien = lienValide(champLien.value) || "";
-  const titre = champTitre.value.trim();
-  const depart = {
-    titre: lien && titre === domaine(lien) ? "" : titre,
-    lien,
-    note: champNote.value.trim().slice(0, LONGUEUR_MAX_NOTE),
-  };
+  const depart = departDepuisAjout();
   fermerAjout();
   ouvrirIa(type, depart);
 });
@@ -2917,6 +3044,76 @@ function lireCle(nomStockage) {
   });
 
   afficherPrenom();
+}
+
+// --- 7 ter ter. La clé Apify (import depuis Instagram et Facebook) ---
+// Gardée uniquement sur l'appareil (localStorage), jamais dans les exports.
+// La clé n'est jamais réaffichée : le champ se vide après l'enregistrement.
+{
+  const formulaireApify = document.getElementById("formulaire-apify");
+  const champCleApify = document.getElementById("champ-cle-apify");
+  const etatApify = document.getElementById("etat-apify");
+  const messageApify = document.getElementById("message-apify");
+  const boutonEnregistrerApify = document.getElementById("bouton-enregistrer-apify");
+  const boutonEffacerApify = document.getElementById("bouton-effacer-apify");
+
+  const afficherEtatApify = () => {
+    const presente = lireCle(CLE_APIFY) !== "";
+    etatApify.textContent = presente
+      ? "Une clé Apify est enregistrée sur cet appareil : l'import depuis Instagram et Facebook est activé."
+      : "Aucune clé Apify enregistrée sur cet appareil : l'import depuis Instagram et Facebook est désactivé.";
+    boutonEffacerApify.hidden = !presente;
+  };
+
+  // Enregistrer : on vérifie d'abord la clé auprès d'Apify (gratuit)
+  formulaireApify.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    const cle = champCleApify.value.trim();
+    if (cle === "") {
+      afficherMessage("Colle d'abord ta clé Apify dans le champ.", false, messageApify);
+      return;
+    }
+    boutonEnregistrerApify.disabled = true;
+    afficherMessage("Vérification auprès d'Apify…", true, messageApify);
+    let verifiee = true;
+    try {
+      const reponse = await fetch(new URL("users/me", ADRESSE_APIFY), {
+        headers: { Authorization: `Bearer ${cle}` },
+        credentials: "omit",
+        cache: "no-store",
+      });
+      if (reponse.status === 401 || reponse.status === 403) {
+        afficherMessage("Apify refuse cette clé. Vérifie que tu l'as copiée en entier. Rien n'a été enregistré.", false, messageApify);
+        return;
+      }
+      if (!reponse.ok) verifiee = false;
+    } catch {
+      verifiee = false; // pas de connexion : on enregistre quand même
+    } finally {
+      boutonEnregistrerApify.disabled = false;
+    }
+    try {
+      localStorage.setItem(CLE_APIFY, cle);
+    } catch {
+      afficherMessage("Impossible d'enregistrer sur cet appareil (mémoire pleine ?).", false, messageApify);
+      return;
+    }
+    champCleApify.value = "";
+    afficherEtatApify();
+    afficherMessage(verifiee
+      ? "Clé vérifiée et enregistrée. L'import depuis Instagram et Facebook est activé."
+      : "Enregistrée, mais impossible de vérifier auprès d'Apify pour le moment (pas de connexion ?).",
+    verifiee, messageApify);
+  });
+
+  boutonEffacerApify.addEventListener("click", () => {
+    localStorage.removeItem(CLE_APIFY);
+    champCleApify.value = "";
+    afficherEtatApify();
+    afficherMessage("Clé effacée de cet appareil.", true, messageApify);
+  });
+
+  afficherEtatApify();
 }
 
 // --- 7 quater. La clé et le modèle Gemini (ajout avec l'IA) --------
