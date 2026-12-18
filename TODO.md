@@ -35,4 +35,5 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.20 — Barre du bas : le fond de l'onglet actif a plus de marge autour du texte (onglets de 64 px avec retrait)
 - [x] v1.21 — Mise à jour automatique : à l'ouverture et au retour dans l'app, Toque&Tonic vérifie la version en ligne et se recharge toute seule si elle est plus récente (pas pendant qu'une fenêtre est ouverte)
 - [x] v1.22 — Mise à jour plus fiable : les fichiers sont toujours redemandés au site (plus d'anciens fichiers gardés 10 min) et l'app se recharge dès que la nouvelle version est prête
+- [x] v1.23 — Liens Instagram et Facebook : l'import ne passe plus par le relais (ces sites refusent la lecture) ; un message explique de copier la légende ou de faire des captures, et « Photos et texte (IA) » est mis en avant
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier

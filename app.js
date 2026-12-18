@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.22";
+const VERSION = "v1.23";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -1049,11 +1049,13 @@ champLien.addEventListener("input", (evenement) => {
   if (evenement.inputType === "insertFromPaste") {
     const lien = lienValide(champLien.value);
     if (lien) proposerTitre(lien);
+    if (lien && estReseauSocial(lien)) conseillerIaPourReseauSocial();
   }
 });
 champLien.addEventListener("change", () => {
   const lien = lienValide(champLien.value);
   if (lien) proposerTitre(lien);
+  if (lien && estReseauSocial(lien)) conseillerIaPourReseauSocial();
 });
 
 // --- Recette, cocktail : « Importer depuis le lien » ---
@@ -1090,6 +1092,23 @@ function echecImport(texte) {
   mettreEnAvant(boutonOuvrirIa);
 }
 
+// Instagram et Facebook : pages fermées aux visiteurs automatiques et sans
+// fiche recette structurée, le relais ne peut rien en tirer. On n'essaie
+// donc pas : on explique tout de suite comment passer par l'IA.
+const SITES_SANS_IMPORT = ["instagram.com", "instagr.am", "facebook.com", "fb.com", "fb.watch"];
+const MESSAGE_RESEAU_SOCIAL = "Instagram et Facebook ne laissent pas lire leurs publications. Copie la légende (menu « … » de la publication) ou fais des captures d'écran de la vidéo, puis touche « Photos et texte (IA) ». Le lien restera enregistré comme source.";
+
+function estReseauSocial(lien) {
+  let hote;
+  try { hote = domaine(lien); } catch { return false; }
+  return SITES_SANS_IMPORT.some((site) => hote === site || hote.endsWith("." + site));
+}
+
+function conseillerIaPourReseauSocial() {
+  afficherMessage(MESSAGE_RESEAU_SOCIAL, false, messageImport);
+  mettreEnAvant(boutonOuvrirIa);
+}
+
 async function importerDepuisLien() {
   messageImport.hidden = true;
   messageColler.hidden = true;
@@ -1098,6 +1117,10 @@ async function importerDepuisLien() {
   if (!lien) {
     afficherMessage("Colle d'abord le lien de la page (il doit commencer par http:// ou https://).", false, messageImport);
     champLien.focus();
+    return;
+  }
+  if (estReseauSocial(lien)) {
+    conseillerIaPourReseauSocial();
     return;
   }
   const relais = lireCle(CLE_RELAIS);
