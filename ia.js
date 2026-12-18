@@ -19,8 +19,25 @@
 // --- 1. Clé et modèle -------------------------------------------
 const CLE_GEMINI = "toque-tonic-cle-gemini";
 const CLE_MODELE_GEMINI = "toque-tonic-modele-gemini";
-// Rapide et peu coûteux ; modifiable dans Réglages → IA (Gemini)
-const MODELE_GEMINI_DEFAUT = "gemini-3.5-flash";
+// Rapide et peu coûteux ; modifiable dans Réglages → IA (Gemini).
+// v1.27 : « gemini-3.5-flash » mettait 110 à 200 s pour une recette
+// (test du 18/12/2026), « gemini-3.5-flash-lite » environ 5 s.
+const MODELE_GEMINI_DEFAUT = "gemini-3.5-flash-lite";
+const ANCIEN_MODELE_DEFAUT = "gemini-3.5-flash";
+const CLE_MODELE_MIGRE = "toque-tonic-modele-gemini-migre-v1-27";
+
+// Une seule fois : l'ancien modèle par défaut, enregistré tel quel dans les
+// Réglages, passe au nouveau (un autre modèle choisi à la main ne change pas)
+try {
+  if (!localStorage.getItem(CLE_MODELE_MIGRE)) {
+    if (localStorage.getItem(CLE_MODELE_GEMINI) === ANCIEN_MODELE_DEFAUT) {
+      localStorage.setItem(CLE_MODELE_GEMINI, MODELE_GEMINI_DEFAUT);
+    }
+    localStorage.setItem(CLE_MODELE_MIGRE, "1");
+  }
+} catch {
+  // mémoire indisponible : rien à faire
+}
 const ADRESSE_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/";
 const DELAI_GEMINI = 90000; // 90 secondes (texte long à traduire : 45 s ne suffisaient pas, v1.26)
 
