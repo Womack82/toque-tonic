@@ -200,14 +200,14 @@ const SCHEMA_FICHE_IA = {
 const REGLES_FORMAT_IA = `Règles de format :
 - Réponds uniquement avec le JSON demandé, en français (garde le nom d'origine de la recette).
 - Information absente ou illisible : "" pour un texte, null pour un nombre, [] pour une liste. Ne devine jamais.
-- ingredients : un objet par ingrédient. "quantite" est un nombre (1/2 → 0.5 ; 1 1/2 → 1.5) ou null s'il n'y a pas de quantité. Pour une fourchette (« 2 à 3 »), mets "quantite" à null et écris tout dans "nom" (« 2 à 3 gousses d'ail »). "unite" : l'unité (g, kg, ml, cl, l, c. à café, c. à soupe, pincée…) ou "". "nom" : la suite, comme on l'écrirait après l'unité (« de farine », « œufs »).
+- ingredients : un objet par ingrédient. "quantite" est un nombre (1/2 → 0.5 ; 1 1/2 → 1.5) ou null s'il n'y a pas de quantité. Pour une fourchette (« 2 à 3 ») ou une dose vague (« une poignée », « une grosse cuillère », « un filet »), mets "quantite" à null, "unite" à "" et écris toute la dose dans "nom", sans « de » au début (« 2 à 3 gousses d'ail », « une poignée de persil frais haché », « 1 grosse c. à soupe d'ail émincé ») ; une dose vague va aussi dans "manquants". "unite" : l'unité (g, kg, ml, cl, l, c. à café, c. à soupe, pincée…) ou "". "nom" : la suite, comme on l'écrirait après l'unité (« de farine », « œufs »).
 - Unités : pour une recette, uniquement des unités métriques (g, kg, ml, cl, l) ; convertis les livres (lb : 1 lb = 450 g), les onces (oz : 1 oz = 28 g) et les tasses (cups : 1 cup = 240 ml). Pour un cocktail, les dosages en onces (oz : 1 oz = 3 cl).
-- etapes : une étape par élément, dans l'ordre, sans numéro au début. Un titre de partie s'écrit "# Titre".
+- etapes : une étape par élément, dans l'ordre, sans numéro au début, chacune avec une vraie action de préparation (pas d'étape « Servir », « Déguster » ou « Bon appétit » seule). Un titre de partie s'écrit "# Titre", en français.
 - Temps en minutes. portions : nombre de personnes (ou de verres pour un cocktail).
 - Recette : "verre", "methode" et "alcoolBase" vides. Cocktail : "tempsCuisson" à null ; "verre" (tumbler, coupe…), "methode" (shaker, direct dans le verre, verre à mélange…), "alcoolBase" (rhum, gin…).
 - notes : conseils, variantes ou remarques présents dans les sources, sinon "".
 - avertissements : phrases courtes en français (texte illisible, information douteuse, conflit…), sinon [].
-- manquants : une phrase courte par information utile absente ou imprécise dans les sources, que la personne devra compléter elle-même : dose absente ou vague (« poignée », « grosse cuillère », « selon le goût »), temps de cuisson ou température du four non indiqués, nombre de portions inconnu, étape sous-entendue (par exemple la cuisson des pâtes). Exemple : « Dose de persil imprécise (« une poignée ») ». Ne complète jamais toi-même ces informations. Rien ne manque : [].`;
+- manquants : une phrase courte par information utile absente ou imprécise dans les sources, que la personne devra compléter elle-même : dose absente ou vague (« poignée », « grosse cuillère », « selon le goût »), temps de cuisson ou température du four non indiqués, nombre de portions inconnu, étape sous-entendue (par exemple la cuisson des pâtes). Exemple : « Dose de persil imprécise (« une poignée ») ». Relis chaque ingrédient : chaque dose vague ou absente doit avoir sa phrase. Ne complète jamais toi-même ces informations. Rien ne manque : [].`;
 
 // Ajout à la consigne quand le texte vient d'une publication Instagram ou Facebook
 const CONSIGNE_RESEAU_SOCIAL_IA = `Le texte collé est la légende d'une publication Instagram ou Facebook.
@@ -216,8 +216,8 @@ const CONSIGNE_RESEAU_SOCIAL_IA = `Le texte collé est la légende d'une publica
 - Écris toute la fiche en français, même si la publication est dans une autre langue ; garde le nom d'origine de la recette dans le titre si c'est un nom propre ou connu, sinon traduis-le.
 - Unités : tsp ou teaspoon → c. à café ; tbsp ou tablespoon → c. à soupe ; garde g, kg, ml, cl, l tels quels.
 - ingredients : un ingrédient par élément, avec sa dose dès qu'elle est écrite quelque part (dans la liste ou au milieu d'une phrase). Une précision (« coupé en dés », « ou paprika fumé ») reste dans "nom".
-- etapes : réécris la préparation en étapes claires, à l'infinitif (« Faire revenir les lardons »), une action par étape, en gardant les temps, les feux et les températures indiqués. Si la recette a plusieurs parties (par exemple une sauce et une garniture), commence chaque partie par un titre "# Nom de la partie".
-- N'invente aucune dose, aucun temps, aucune étape : ce qui manque va dans "manquants".`;
+- etapes : réécris la préparation en étapes claires, à l'infinitif (« Faire revenir les lardons »), une action par étape, en gardant les temps, les feux et les températures indiqués. Si la recette a plusieurs parties (par exemple une sauce et une garniture), commence chaque partie par un titre "# Nom de la partie", traduit en français (« Honey Garlic Chicken » → « # Poulet au miel et à l'ail »). « Serve & enjoy » ou « Bon appétit » ne font pas une étape.
+- N'invente aucune dose, aucun temps, aucune étape : ce qui manque va dans "manquants". Une étape sous-entendue (par exemple cuire les pâtes) n'est pas ajoutée à "etapes" : elle est seulement signalée dans "manquants".`;
 
 const CONSIGNE_ANALYSE_IA = `Tu lis une recette de cuisine ou de cocktail à partir de photos et / ou d'un texte collé.
 Ces éléments décrivent une seule recette (ou un seul cocktail). Fusionne-les, ne duplique pas les informations, et n'invente rien.
@@ -386,7 +386,9 @@ function nettoyerFicheIa(brut, typeDemande) {
     const detail = typeof q === "number" && Number.isFinite(q) && q > 0 && q <= LIMITES_FICHE.quantiteMax
       ? { q: Math.round(q * 1000) / 1000, u, n }
       : null;
-    const ligne = (detail ? ligneDepuisDetail(detail) : [u, n].filter(Boolean).join(" "))
+    // Sans dose ni unité, « d'une poignée de persil » → « une poignée de persil »
+    const nomSeul = !detail && !u ? n.replace(/^(?:de\s+|d['’]\s*)/i, "") : n;
+    const ligne = (detail ? ligneDepuisDetail(detail) : [u, nomSeul].filter(Boolean).join(" "))
       .slice(0, LIMITES_FICHE.longueurIngredient);
     if (!ligne) return null;
     // Une ligne coupée ne correspond plus à son détail : on oublie le détail
