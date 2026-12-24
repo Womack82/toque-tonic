@@ -1,0 +1,2130 @@
+/* ---------- Réglages généraux ---------- */
+/* Couleurs, polices, tailles, rayons et ombres : dans theme.css. */
+:root {
+  /* Anciens noms, gardés pour ne pas tout réécrire d'un coup :
+     ils renvoient vers les couleurs de theme.css. Les écrans les
+     remplaceront peu à peu par les vrais noms (--ink, --primary…). */
+  --fond: var(--background);
+  --carte: var(--card);
+  --texte: var(--ink);
+  --gris: var(--ink-muted);
+  --accent: var(--primary);
+  --accent-survol: var(--primary-pressed);
+  --bleu: var(--primary);
+  --bleu-pale: var(--primary-tint);
+  --bouton-bord: var(--outline);
+  --rouge: var(--error);
+  --voile: var(--scrim);
+  --duree: var(--duration);
+  --courbe: var(--easing);
+
+  /* Ex-effet « verre » : la nouvelle DA n'a ni transparence ni flou,
+     ce sont des cartes blanches avec un filet et une ombre douce */
+  --verre-fond: var(--card);
+  --verre-bord: 1px solid var(--line);
+  --verre-ombre: var(--shadow-card);
+  --verre-flou: none;
+
+  /* Bas de la barre d'onglets flottante : 28 px au-dessus de la zone de
+     sécurité de l'iPhone (voir .tabbar dans composants.css) */
+  --bas-barre: calc(28px + env(safe-area-inset-bottom));
+  /* Hauteur de la barre : 56 (onglet) + 2 × 8 (marges) + 2 × 1 (filet) */
+  --hauteur-barre: 74px;
+}
+
+* { box-sizing: border-box; }
+
+/* Un élément marqué "hidden" reste toujours caché,
+   même si une règle plus bas lui donne un "display" */
+[hidden] { display: none !important; }
+
+html { background: var(--fond); }
+
+body {
+  margin: 0;
+  font: var(--text-body);
+  color: var(--ink);
+  background: var(--background);
+  padding: 0 var(--screen-margin);
+}
+
+
+/* La place sous la liste (pour que la barre d'onglets ne cache jamais la
+   dernière carte) vient de la classe .place-tabbar (composants.css) */
+main {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+h1, h2 { color: var(--texte); }
+
+/* Libellés, boutons et champs : Hanken Grotesk (chiffres tabulaires) */
+button, input, select, textarea, .etiquette, .badge {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Icônes SVG dessinées au trait, de la couleur du texte autour */
+.icone-svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* ---------- Effet verre (réutilisable) ---------- */
+/* .verre : sans flou, pour ce qui est posé sur le fond (cartes, carrés) :
+   derrière, il n'y a que le dégradé, le flou ne se verrait pas et
+   ralentirait le défilement sur iPhone.
+   .verre-flou : avec flou, pour ce qui passe au-dessus du contenu
+   (barre du bas, panneaux, menu). */
+.verre,
+.verre-flou {
+  background: var(--verre-fond);
+  border: var(--verre-bord);
+  box-shadow: var(--verre-ombre);
+}
+.verre-flou {
+  -webkit-backdrop-filter: var(--verre-flou);
+  backdrop-filter: var(--verre-flou);
+}
+
+/* ---------- En-tête ---------- */
+/* Gauche : « Toque & Tonic » ; droite : bouton profil (Réglages) */
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: max(var(--space-6), calc(env(safe-area-inset-top) + var(--space-2)));
+  margin-bottom: var(--space-6);
+}
+/* « Bonjour Alex » précédé de l'icône de l'app (v1.14) */
+.entete-salut { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.entete-icone { width: 40px; height: 40px; flex-shrink: 0; border-radius: var(--radius-card); }
+.entete-marque {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--text-card-title);
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: var(--tracking-title);
+  color: var(--ink);
+}
+
+/* Titre des pages de liste (Recettes, Cocktails, Favoris) et nombre de fiches */
+.compte-categorie { margin: var(--space-1) 0 var(--space-5); }
+
+/* ---------- Accueil « Mon carnet » ---------- */
+.accueil-titre { margin-top: var(--space-2); }
+.accueil-sous-titre { margin: var(--space-2) 0 var(--space-5); }
+.accueil-recherche { margin-bottom: var(--space-3); }
+
+/* 3 filtres sur toute la largeur, chacun avec son icône dans une pastille */
+.filtres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+.filtre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--ink);
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration) var(--easing),
+              border-color var(--duration) var(--easing),
+              color var(--duration) var(--easing);
+}
+.filtre-pastille {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+  color: var(--ink-muted);
+}
+.filtre-pastille .icone { width: 15px; height: 15px; }
+/* Écran étroit (iPhone SE, mini) : libellés un peu moins espacés */
+@media (max-width: 380px) {
+  .filtre { letter-spacing: 0.02em; gap: var(--space-1); }
+}
+/* Très petit écran (320 px) : on garde les libellés, sans les pastilles */
+@media (max-width: 340px) {
+  .filtre-pastille { display: none; }
+}
+.filtre-recette .filtre-pastille { background: var(--sage-tint); color: var(--on-sage-tint); }
+.filtre-cocktail .filtre-pastille { background: var(--amber-tint); color: var(--on-amber-tint); }
+/* Filtre choisi : Tout en terracotta plein ; Recettes et Cocktails
+   prennent la teinte de leur pastille */
+.filtre-tout[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.filtre-tout[aria-pressed="true"] .filtre-pastille { background: var(--primary-pressed); color: var(--on-primary); }
+.filtre-recette[aria-pressed="true"] { background: var(--sage-tint); border-color: var(--sage); color: var(--on-sage-tint); }
+.filtre-recette[aria-pressed="true"] .filtre-pastille { background: var(--sage); color: var(--on-primary); }
+.filtre-cocktail[aria-pressed="true"] { background: var(--amber-tint); border-color: var(--amber); color: var(--on-amber-tint); }
+.filtre-cocktail[aria-pressed="true"] .filtre-pastille { background: var(--amber); color: var(--on-primary); }
+.filtre:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* « Ajoutés récemment » + ordre en italique, bouton TRIER à droite */
+.section-entete {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-8) 0 var(--space-4);
+}
+.section-sous-titre { margin: 0; font-size: 15px; line-height: 22px; }
+.section-entete .btn-texte { flex-shrink: 0; margin-right: calc(-1 * var(--space-3)); }
+
+/* ---------- Cartes horizontales des fiches ---------- */
+.liste-cartes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.carte-fiche-corps {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration) var(--easing), background-color var(--duration) var(--easing);
+}
+.carte-fiche-corps:active { transform: scale(0.985); background: var(--surface-low); filter: none; }
+.carte-fiche-corps:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.carte-fiche-textes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-right: var(--space-2);
+}
+.carte-fiche-haut { display: flex; align-items: center; gap: var(--space-2); color: var(--primary); }
+.carte-fiche-titre {
+  overflow-wrap: anywhere;
+  /* 3 lignes au plus, puis « … » */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.carte-fiche-source {
+  max-width: 100%;
+  font-size: 15px;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Vignette : la photo (104 × 104), ou un cadre pointillé avec un appareil photo */
+.vignette {
+  width: 104px;
+  height: 104px;
+  flex-shrink: 0;
+  border-radius: calc(var(--radius-card) - 4px);
+  object-fit: cover;
+  background: var(--surface-high);
+}
+.vignette.cadre-pointille { border-radius: calc(var(--radius-card) - 4px); background: var(--surface-low); }
+
+.liste-vide { margin: var(--space-6) 0; text-align: center; }
+
+.aide { color: var(--gris); }
+.aide.vide { text-align: center; padding: 16px 0; }
+
+/* Apparition des carrés et des cartes en arrivant sur une page :
+   fondu + montée de 16 px, 220 ms, 40 ms d'écart entre deux cartes.
+   (« backwards » : une fois finie, l'animation ne bloque plus l'effet d'appui) */
+.apparition {
+  animation: apparaitre-bas 220ms ease-out backwards;
+  animation-delay: calc(var(--rang, 0) * 40ms);
+}
+@keyframes apparaitre-bas { from { opacity: 0; transform: translateY(16px); } }
+
+/* ---------- Menu des catégories (bouton + de l'accueil) ---------- */
+/* Le <dialog> couvre tout l'écran, transparent : seul le voile se voit */
+.menu-categories {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: hidden;
+}
+/* À l'ouverture, c'est la carte du menu qui reçoit le focus (autofocus) et
+   non le premier bouton : pas de contour sur « Film ». Le menu lui-même
+   n'en affiche pas non plus. */
+.menu-categories:focus,
+.menu-carte:focus,
+/* Même chose pour les pages plein écran (fiche, Notes, Photos et texte) :
+   c'est leur contenu qui reçoit le focus, sans contour */
+.fiche-contenu:focus { outline: none; }
+.menu-categories::backdrop { background: var(--voile); }
+.menu-categories[open]::backdrop { animation: fondu 200ms ease-out; }
+
+/* Carte en verre centrée juste au-dessus de la barre : 5 choix en ligne */
+.menu-carte {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--bas-barre) + var(--hauteur-barre) + 14px);
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  margin: 0 auto;
+  padding: 12px;
+  border-radius: 30px;
+  background: var(--card);
+}
+.menu-categories[open] .menu-carte { animation: apparaitre-bas 220ms ease-out backwards; }
+.choix-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 60px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+}
+.rond-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--bleu);
+  box-shadow: var(--shadow-card);
+}
+.rond-menu .icone-svg { width: 26px; height: 26px; }
+/* Les choix apparaissent l'un après l'autre (40 ms d'écart, 200 ms chacun) */
+.menu-categories[open] .choix-menu { animation: surgir 200ms ease-out backwards; }
+.menu-categories[open] .choix-menu:nth-child(1) { animation-delay: 40ms; }
+.menu-categories[open] .choix-menu:nth-child(2) { animation-delay: 80ms; }
+.menu-categories[open] .choix-menu:nth-child(3) { animation-delay: 120ms; }
+.menu-categories[open] .choix-menu:nth-child(4) { animation-delay: 160ms; }
+.menu-categories[open] .choix-menu:nth-child(5) { animation-delay: 200ms; }
+@keyframes surgir { from { opacity: 0; transform: translateY(12px); } }
+
+/* Copie du bouton + posée exactement sur celui de la barre (au-dessus du
+   voile) : elle pivote de 45° et devient une croix de fermeture.
+   Le + (52 px) est au centre de la barre : bas de la barre + 11 px
+   (filet 1 + marge 8 + (56 − 52) / 2) */
+#menu-fermer {
+  position: fixed;
+  left: calc(50% - 26px);
+  bottom: calc(var(--bas-barre) + 11px);
+}
+.bouton-croix .icone { transform: rotate(45deg); }
+.menu-categories[open] .bouton-croix .icone { animation: pivoter 200ms ease-out; }
+@keyframes pivoter { from { transform: rotate(0deg); } }
+
+/* ---------- Panneaux (Réglages en haut, actions en bas) ---------- */
+/* <dialog> : la fenêtre ; le voile sombre derrière = ::backdrop */
+.panneau {
+  width: 100%;
+  max-width: 600px;
+  /* --visible-ecran : hauteur visible, clavier de l'iPhone compris (app.js) */
+  max-height: min(85vh, calc(var(--visible-ecran, 100vh) - 8px));
+  padding: 0;
+  border: var(--verre-bord);
+  background: var(--card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: var(--shadow-bar);
+  color: var(--texte);
+  overflow-y: auto;
+}
+.panneau::backdrop { background: var(--voile); }
+.panneau-contenu { padding: 12px 16px 16px; }
+
+/* Panneau Réglages : collé en haut, coins du bas arrondis */
+/* Hauteur = contenu (pas de défilement) ; plafond = hauteur de l'écran
+   (100dvh, sans la barre de Safari). Le plafond « visible-ecran » mesuré
+   par visualViewport restait trop bas sur iPhone : on ne l'utilise plus ici. */
+.panneau-haut {
+  margin: 0 auto auto;
+  border-radius: 0 0 30px 30px;
+  max-height: calc(100vh - 8px);
+  max-height: calc(100dvh - 8px);
+}
+.panneau-haut .panneau-contenu { padding-top: calc(env(safe-area-inset-top) + 12px); }
+
+/* Panneau d'actions : collé en bas, coins du haut arrondis */
+/* --clavier-ecran : hauteur du clavier de l'iPhone (app.js) ; le panneau
+   reste posé juste au-dessus quand on modifie une fiche */
+
+/* Animations d'ouverture : descend du haut / monte du bas avec un léger
+   fondu, voile en fondu. Seulement transform et opacity : c'est fluide. */
+.panneau-haut[open] { animation: descendre 260ms var(--courbe); }
+.panneau[open]::backdrop { animation: fondu 220ms ease-out; }
+@keyframes descendre { from { transform: translateY(-100%); opacity: 0.4; } }
+@keyframes monter { from { transform: translateY(100%); opacity: 0.4; } }
+@keyframes fondu { from { opacity: 0; } }
+
+/* Lignes du menu Réglages : apparaissent l'une après l'autre (50 ms d'écart),
+   une fois que le panneau est presque descendu */
+.panneau-haut[open] #vue-menu .ligne-reglage { animation: apparaitre 220ms var(--courbe) backwards; }
+.panneau-haut[open] #vue-menu .ligne-reglage:nth-child(1) { animation-delay: 120ms; }
+.panneau-haut[open] #vue-menu .ligne-reglage:nth-child(2) { animation-delay: 170ms; }
+.panneau-haut[open] #vue-menu .ligne-reglage:nth-child(3) { animation-delay: 220ms; }
+.panneau-haut[open] #vue-menu .ligne-reglage:nth-child(4) { animation-delay: 270ms; }
+.panneau-haut[open] #vue-menu .ligne-reglage:nth-child(5) { animation-delay: 270ms; }
+.panneau-haut[open] #vue-menu .ligne-reglage:nth-child(6) { animation-delay: 270ms; }
+.panneau-haut[open] #vue-menu .ligne-reglage:nth-child(n+7) { animation-delay: 270ms; }
+@keyframes apparaitre { from { opacity: 0; transform: translateY(-8px); } }
+
+/* Boutons ronds des panneaux (retour, fermer) : 44 px, bleu pâle */
+.bouton-rond {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--bleu-pale);
+  color: var(--texte);
+}
+
+/* En-tête du panneau Réglages : retour | titre | fermer */
+.panneau-entete {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+#reglages-retour { grid-column: 1; }
+.reglages-titres { grid-column: 2; text-align: center; }
+#reglages-titre { margin: 0; font-size: 1.15rem; }
+/* Numéro de version : petit, gris, sous le titre « Réglages » */
+.version {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--gris);
+}
+#reglages-fermer { grid-column: 3; }
+
+/* Lignes du menu Réglages : tuiles arrondies de 60 px, icône, titre, badge, flèche */
+.ligne-reglage {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 12px 8px 10px;
+  margin-bottom: 8px;
+  border: var(--verre-bord);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--texte);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+.ligne-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--bleu-pale);
+  color: var(--bleu);
+}
+.ligne-textes { display: flex; flex-direction: column; flex: 1; }
+.ligne-titre { font-weight: 600; }
+.ligne-sous-titre { font-size: 13px; color: var(--gris); }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: var(--bleu);
+  color: var(--on-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+.chevron { width: 18px; height: 18px; color: var(--gris); }
+
+/* Listes dans les panneaux : cartes blanches, sans ombre */
+.panneau .mentions { margin-top: 14px; }
+
+.boutons-actions { display: flex; flex-direction: column; gap: 8px; }
+.bouton-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 26px;
+  background: var(--bleu-pale);
+  color: var(--texte);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.bouton-action.supprimer { color: var(--rouge); }
+/* Premier appui sur « Supprimer » : rouge plein, il faut confirmer */
+.bouton-action.supprimer.confirmer { background: var(--rouge); color: var(--on-primary); }
+
+/* Modification dans le panneau : étiquette + champ */
+form.edition { display: flex; flex-direction: column; gap: 6px; }
+.etiquette { font-size: 13px; color: var(--gris); font-weight: 600; }
+form.edition input,
+form.edition select {
+  font-size: 16px; /* 16px minimum : sinon l'iPhone zoome dans le champ */
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  border: 1px solid var(--bouton-bord);
+  background: var(--carte);
+  color: var(--texte);
+}
+form.edition .boutons-actions { margin-top: 10px; }
+
+/* ---------- Boutons : couleurs communes ---------- */
+/* Bouton principal (orange, texte marine) */
+.bouton-ajout-ligne,
+.bouton-action.principal,
+.boutons-fenetre #bouton-sauver-avant,
+.boutons-sauvegarde button[type="submit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+
+/* Boutons secondaires (Annuler) : bleu, texte blanc */
+button.secondaire,
+.bouton-action.secondaire {
+  background: var(--bleu);
+  border-color: var(--bleu);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+/* ---------- Retour visuel sur tous les boutons ---------- */
+button,
+.bouton-action,
+input[type="checkbox"] {
+  cursor: pointer;                          /* main sur ordinateur */
+  -webkit-tap-highlight-color: transparent; /* retire le flash gris d'iOS */
+}
+
+button,
+.bouton-action {
+  transition:
+    transform 150ms var(--courbe),
+    background-color var(--duree) ease-out,
+    border-color var(--duree) ease-out,
+    filter var(--duree) ease-out;
+}
+
+/* Survol à la souris (uniquement sur les appareils qui ont une souris) */
+@media (hover: hover) {
+  button:hover,
+  .bouton-action:hover { filter: brightness(0.96); }
+  /* Boutons orange : orange plus clair au survol */
+  .bouton-ajout-ligne:hover,
+  .bouton-action.principal:hover,
+  .boutons-fenetre #bouton-sauver-avant:hover,
+  .boutons-sauvegarde button[type="submit"]:hover {
+    background: var(--accent-survol);
+    border-color: var(--accent-survol);
+    filter: none;
+  }
+}
+
+/* Appui (doigt ou clic) : le bouton s'enfonce légèrement.
+   (Les cartes et les lignes de réglage s'enfoncent à peine, sinon ça bouge trop.) */
+button:active,
+.bouton-action:active {
+  transform: scale(0.96);
+  filter: brightness(0.94);
+}
+.ligne-reglage:active { transform: scale(0.985); filter: brightness(0.97); }
+/* Boutons orange appuyés : orange plus clair */
+.bouton-ajout-ligne:active,
+.bouton-action.principal:active,
+.boutons-fenetre #bouton-sauver-avant:active,
+.boutons-sauvegarde button[type="submit"]:active {
+  background: var(--accent-survol);
+  border-color: var(--accent-survol);
+  filter: none;
+}
+
+/* Contour bien visible quand on navigue au clavier (touche Tab) */
+button:focus-visible,
+.bouton-action:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--bleu);
+  outline-offset: 2px;
+}
+
+/* ---------- Calque de saisie (monte du bas) ---------- */
+/* --clavier : hauteur cachée par le clavier de l'iPhone ; --visible : hauteur
+   de la partie d'écran visible (visualViewport). Les deux sont mesurées par
+   app.js : le calque est calé au bas de la partie visible et n'est jamais
+   plus haut qu'elle (moins la barre d'état en haut). */
+.feuille {
+  --hauteur-max: calc(var(--visible, 100vh) - env(safe-area-inset-top) - 8px);
+  margin: auto auto var(--clavier, 0px);
+  max-height: var(--hauteur-max);
+  border-radius: 32px 32px 0 0;
+  overflow: hidden;
+}
+/* Film, Série, Jeu : toute la hauteur visible, la liste remplit l'espace */
+.feuille.avec-recherche { height: var(--hauteur-max); }
+/* Clavier ouvert : pas de marge pour la barre du bas de l'iPhone (le clavier
+   la cache déjà), et pas de mention TMDB / IGDB (place gardée pour la liste) */
+.feuille.clavier-ouvert .feuille-contenu { padding-bottom: 8px; }
+.feuille.clavier-ouvert .mention-calque { display: none; }
+/* Page derrière le menu et le calque : ne défile pas */
+html.verrou,
+html.verrou body { overflow: hidden; }
+.feuille[open] {
+  display: flex;
+  flex-direction: column;
+  animation: monter 260ms var(--courbe);
+}
+.feuille-contenu {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 12px calc(env(safe-area-inset-bottom) + 12px);
+}
+
+/* En-tête de 44 px sur une ligne : retour | icône | titre | fermer */
+.feuille-entete {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.feuille-icone { display: flex; color: var(--bleu); }
+.feuille-entete h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ligne du champ : le champ prend la place, « Ajouter » à droite */
+.ligne-saisie {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-shrink: 0;
+}
+/* Champ : 48 px, contour bleu */
+#champ-titre {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--bleu);
+  border-radius: 24px;
+  background: var(--carte);
+  color: var(--texte);
+  font-size: 17px; /* 16px minimum : sinon l'iPhone zoome dans le champ */
+}
+#champ-titre::placeholder { color: var(--gris); }
+
+/* « Ajouter » (Recette) : orange, 48 px, texte marine */
+.bouton-ajout-ligne {
+  flex-shrink: 0;
+  height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 24px;
+  font-size: 17px;
+}
+
+/* Film, Série, Jeu : la liste prend toute la place restante et défile */
+.feuille-defile {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 0;
+  overscroll-behavior: contain; /* arrivé au bout, la page derrière ne bouge pas */
+}
+.feuille .resultats { margin-top: 10px; }
+.feuille .resultats li { margin-bottom: 8px; }
+
+/* Dernière ligne : « Ajouter « titre » tel quel », contour bleu */
+.bouton-contour {
+  flex-shrink: 0;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border: 2px solid var(--bleu);
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--bleu);
+  font-size: 15px;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+/* « Données … fournies par TMDB / IGDB » : en petit, en bas de la liste */
+.mention-calque {
+  flex-shrink: 0;
+  margin: auto 0 0;
+  padding-top: 12px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--gris);
+}
+
+/* ---------- Résultats de la recherche TMDB / IGDB ---------- */
+#etat-recherche { font-size: 14px; color: var(--gris); margin: 12px 4px 8px; }
+/* Petite indication sous le message (ex. : adresse du relais à renseigner) */
+#etat-recherche .indication { display: block; margin-top: 4px; font-size: 13px; }
+
+/* Chaque résultat est un grand bouton : affiche + titre + type/année + « Ajouter » */
+.resultat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px 8px 8px;
+  border: var(--verre-bord);
+  border-radius: 26px;
+  background: var(--surface);
+  color: var(--texte);
+  font-size: 16px;
+  text-align: left;
+}
+.resultat .vignette { width: 52px; height: 76px; border-radius: 18px; }
+.resultat .textes { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.resultat .titre { font-weight: 700; word-break: break-word; }
+.resultat .details { font-size: 13px; color: var(--gris); }
+/* « Ajouter » orange, texte marine (dessiné comme un bouton) */
+.pastille-ajouter {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 700;
+  transition: background-color var(--duree) ease-out;
+}
+.resultat:active .pastille-ajouter { background: var(--accent-survol); }
+@media (hover: hover) {
+  .resultat:hover .pastille-ajouter { background: var(--accent-survol); }
+}
+
+/* ---------- Sauvegarde et clés API (panneau Réglages) ---------- */
+.sauvegarde .aide { font-size: 14px; color: var(--gris); margin: 4px 0 12px; }
+
+.boutons-sauvegarde { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Boutons secondaires (Exporter, Importer, Effacer la clé) : bleu, texte blanc */
+.boutons-sauvegarde button,
+.boutons-fenetre button {
+  flex: 1 1 140px;
+  min-height: 48px;
+  font-size: 16px;
+  padding: 12px;
+  border-radius: 24px;
+  border: 1px solid var(--bleu);
+  background: var(--bleu);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.message { font-size: 14px; padding: 10px 14px; border-radius: 18px; }
+.message.succes { background: var(--sage-tint); color: var(--on-sage-tint); }
+.message.erreur { background: var(--error-tint); color: var(--error); }
+
+.champ-reglage {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border-radius: 24px;
+  border: 1px solid var(--bouton-bord);
+  background: var(--carte);
+  color: var(--texte);
+}
+#vue-cles > .aide { margin: 16px 4px 0; font-size: 14px; }
+#formulaire-relais .etiquette,
+#formulaire-prenom .etiquette { display: block; margin: 0 4px 6px; }
+
+/* ---------- Fenêtre de confirmation de l'import ---------- */
+#fenetre-import {
+  width: min(420px, calc(100% - 32px));
+  border: var(--verre-bord);
+  border-radius: 30px;
+  padding: 22px;
+  background: var(--card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--texte);
+}
+#fenetre-import::backdrop { background: var(--voile); }
+#fenetre-import h2 { margin: 0 0 12px; font-size: 1.3rem; }
+#conseil-sauvegarde, #info-sauvegarde-faite { font-size: 14px; color: var(--gris); }
+
+.boutons-fenetre { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.boutons-fenetre .danger { background: var(--rouge); border-color: var(--rouge); color: var(--on-primary); }
+
+/* ---------- Recettes : lien et note ---------- */
+/* Dans le calque d'ajout : ligne « Lien », puis la note */
+.zone-recette { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; flex-shrink: 0; }
+.ligne-lien { display: flex; gap: 8px; }
+#champ-lien,
+#champ-note,
+form.edition textarea {
+  min-width: 0;
+  border: 1px solid var(--bouton-bord);
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 16px; /* 16px minimum : sinon l'iPhone zoome dans le champ */
+}
+#champ-lien { flex: 1; height: 48px; padding: 0 16px; border-radius: 24px; }
+#champ-note,
+form.edition textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 22px;
+  resize: vertical;
+}
+#champ-lien::placeholder,
+#champ-note::placeholder { color: var(--gris); }
+.message-coller { margin: 0 4px; font-size: 13px; }
+/* « Importer depuis le lien » : contour bleu, sur toute la largeur */
+.bouton-importer-lien { margin-top: 0; }
+.bouton-importer-lien:disabled { opacity: 0.6; cursor: progress; }
+/* Étape suivante conseillée (après un import impossible) : le bouton passe en orange, texte marine */
+.bouton-contour.mise-en-avant {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-primary);
+  font-weight: 700;
+}
+.bouton-contour.mise-en-avant .icone-svg { color: var(--on-primary); }
+@media (hover: hover) {
+  .bouton-contour.mise-en-avant:hover { background: var(--accent-survol); border-color: var(--accent-survol); filter: none; }
+}
+.bouton-contour.mise-en-avant:active { background: var(--accent-survol); border-color: var(--accent-survol); }
+#message-import { margin: 0; }
+
+.edition-recette { display: flex; flex-direction: column; gap: 6px; }
+form.edition .message { margin: 4px 0 0; }
+
+/* Modifier une fiche : portions et temps côte à côte */
+/* align-items: flex-end : les champs restent alignés même si une étiquette
+   passe sur deux lignes (« Préparation (min) » sur un petit écran) */
+.edition-colonnes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
+.edition-champ { display: flex; flex-direction: column; gap: 6px; flex: 1 1 90px; min-width: 0; }
+.edition-champ input { width: 100%; }
+
+/* ---------- Page d'une fiche (recette, cocktail) ---------- */
+/* <dialog> plein écran, qui défile ; derrière, le même fond dégradé que l'app */
+.fiche-page {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--texte);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.fiche-page::backdrop {
+  background:
+    var(--background);
+}
+/* Arrivée : glisse un peu depuis la droite avec un fondu */
+.fiche-page[open] { animation: arriver-droite 260ms var(--courbe); }
+@keyframes arriver-droite { from { opacity: 0; transform: translateX(28px); } }
+
+.fiche-contenu {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 28px);
+}
+/* Bouton retour : reste en haut quand on fait défiler (verre flouté) */
+.fiche-haut {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 0 10px;
+  pointer-events: none; /* seul le bouton capte les appuis */
+}
+.fiche-retour {
+  pointer-events: auto;
+  background: var(--card);
+  border: var(--verre-bord);
+  box-shadow: var(--verre-ombre);
+  color: var(--bleu);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Blocs de l'écran « Photos et texte » (IA) */
+.fiche-bloc { margin-top: 16px; padding: 16px; border-radius: 30px; }
+.fiche-bloc h3 { margin: 0 0 12px; font-size: 19px; font-weight: 500; }
+
+/* ===== Fiche recette / cocktail (#fiche) ===== */
+#fiche .fiche-contenu {
+  padding: 0 var(--screen-margin) calc(env(safe-area-inset-bottom) + var(--space-8));
+}
+/* Avec le bouton « mode cuisine » en bas : place pour lui */
+#fiche.avec-bas .fiche-contenu { padding-bottom: 0; }
+
+/* En-tête : retour | « RECETTE » | modifier, favori. Reste en haut. */
+.fiche-barre {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 calc(-1 * var(--screen-margin));
+  padding: max(var(--space-3), calc(env(safe-area-inset-top) + var(--space-2))) var(--screen-margin) var(--space-3);
+  background: var(--background);
+}
+.fiche-barre-titre { flex: 1; margin: 0; text-align: center; color: var(--ink-muted); }
+#fiche-favori[aria-pressed="true"] { color: var(--primary); }
+
+/* Badge, « MON CARNET · N° 3 », titre */
+.fiche-tete { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin-top: var(--space-2); }
+.fiche-badges { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+#fiche-titre { overflow-wrap: anywhere; }
+
+/* Grand emplacement photo : 300 px de haut */
+.fiche-photo-zone { margin-top: var(--space-5); }
+.fiche-photos {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  border-radius: var(--radius-card);
+  scrollbar-width: none;
+}
+.fiche-photos::-webkit-scrollbar { display: none; }
+.fiche-photo {
+  position: relative;
+  flex: 0 0 100%;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  scroll-snap-align: center;
+  background: var(--surface-high);
+  color: var(--ink-muted);
+}
+.fiche-photo > .icone { width: 40px; height: 40px; }
+/* La photo est toujours visible en entier (contain), centrée ; derrière,
+   la même photo remplit le cadre (cover), floutée et agrandie (scale 1.1)
+   pour que ses bords flous ne se voient pas. */
+.fiche-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+.fiche-photo .fiche-photo-fond {
+  object-fit: cover;
+  filter: blur(20px) brightness(0.85);
+  transform: scale(1.1);
+}
+/* Points sous les photos : celui de la photo visible est terracotta et allongé */
+.fiche-points { display: flex; justify-content: center; gap: 6px; margin-top: var(--space-3); }
+.fiche-point {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--dotted);
+  transition: width var(--duration) var(--easing), background-color var(--duration) ease-out;
+}
+.fiche-point.actif { width: 20px; background: var(--primary); }
+/* Sans photo : cadre pointillé, appareil photo, bouton, mention */
+.fiche-photo-vide { height: 300px; padding: var(--space-5); text-align: center; }
+.fiche-photo-vide > .icone { width: 36px; height: 36px; }
+.fiche-photo-vide p { margin: 0; font-size: 15px; }
+.fiche-boutons-photo { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-1); }
+.fiche-boutons-photo .btn:disabled,
+#fiche-ajouter-photo:disabled { cursor: progress; }
+#fiche-message-photo { margin: var(--space-3) 0 0; }
+
+/* 4 métadonnées sur une ligne, icônes ambre */
+.fiche-infos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: var(--space-6) 0 0;
+  padding: var(--space-4) 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.fiche-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 var(--space-1);
+  text-align: center;
+}
+.fiche-info + .fiche-info { border-left: 1px solid var(--line); }
+.fiche-info > .icone { color: var(--amber); margin-bottom: var(--space-1); }
+.fiche-info-libelle { color: var(--ink-muted); }
+.fiche-info-valeur { font-size: 15px; line-height: 20px; overflow-wrap: anywhere; }
+
+/* Cocktail : 4 tuiles en grille 2 × 2 (Verre, Glace, Garniture, Temps) */
+.fiche-infos.fiche-tuiles {
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding: 0;
+  border: none;
+}
+.fiche-tuiles .fiche-info {
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  text-align: left;
+}
+.fiche-tuiles .fiche-info + .fiche-info { border-left: 1px solid var(--line); }
+.fiche-tuiles .fiche-info-valeur { font-size: 16px; line-height: 22px; }
+/* Méthode et alcool de base : ligne discrète sous les tuiles */
+.fiche-infos-plus { margin: var(--space-3) 0 0; font-size: 15px; line-height: 22px; }
+
+/* « Pour 1 verre » sous « Dosages » */
+.fiche-pour { margin: 2px 0 0; font-size: 15px; line-height: 22px; }
+
+/* Bascule CL / OZ : deux pilules collées */
+.bascule {
+  display: inline-flex;
+  margin: 0 0 var(--space-4);
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--surface);
+}
+.bascule-choix {
+  min-width: 56px;
+  min-height: 38px;
+  padding: 0 var(--space-4);
+  border: none;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--ink-muted);
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--easing), color var(--duration) var(--easing);
+}
+.bascule-choix[aria-pressed="true"] { background: var(--card); color: var(--primary); box-shadow: var(--shadow-card); }
+.bascule-choix:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+/* Zone tactile de 44 px malgré la pilule de 38 px */
+.bascule-choix { position: relative; }
+.bascule-choix::after { content: ""; position: absolute; inset: -3px 0; }
+
+/* Encart « Portions » : libellé à gauche, sélecteur − / + à droite */
+.fiche-portions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.fiche-portions-textes { min-width: 0; }
+.fiche-portions-textes .t-libelle { margin: 0; color: var(--ink); }
+.fiche-portions-aide { margin: 2px 0 0; font-size: 14px; line-height: 20px; }
+.selecteur { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+.selecteur .btn-icone { color: var(--primary); }
+.selecteur .btn-icone:disabled { opacity: 0.4; cursor: default; }
+.selecteur-valeur { min-width: 32px; margin: 0; font-size: 18px; text-align: center; }
+
+/* Blocs Ingrédients et Étapes */
+#fiche .fiche-bloc { margin-top: var(--space-8); padding: 0; border-radius: 0; }
+#fiche .fiche-bloc > .t-section { margin: 0 0 var(--space-4); }
+.fiche-bloc-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+/* Ingrédients : carte blanche, case sauge, nom ····· quantité terracotta */
+.fiche-ingredients { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.ingredient {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  transition: background-color var(--duration) var(--easing);
+}
+.ingredient-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-4);
+}
+.ingredient-nom { min-width: 0; overflow-wrap: anywhere; }
+/* La dose au début de la ligne (« 300 g de champignons », « 1 ½ oz de gin ») */
+.ingredient-dose { color: var(--primary); }
+
+/* Étapes : blocs surfaceLow, numéro dans un rond terracotta */
+.fiche-etapes { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.fiche-etape {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface-low);
+}
+.fiche-numero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: var(--text-quantity);
+  font-size: 15px;
+}
+.fiche-etape-corps { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-width: 0; padding-top: 3px; }
+.fiche-etape-corps p { margin: 0; overflow-wrap: anywhere; }
+/* Titre de partie (« La pâte ») entre deux étapes */
+.fiche-section { margin: var(--space-3) 0 0; color: var(--primary); }
+.fiche-section:first-child { margin-top: 0; }
+
+/* Encarts « Mes notes » et « D'où ça vient » */
+.fiche-encart {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.fiche-encart-titre { margin: 0 0 var(--space-2); color: var(--ink-muted); }
+.fiche-note {
+  margin: 0;
+  color: var(--ink);
+  white-space: pre-line; /* garde les retours à la ligne de la note */
+  overflow-wrap: anywhere;
+}
+.fiche-note.fiche-note-vide { color: var(--ink-muted); }
+.fiche-source-bloc { background: none; border: 1px solid var(--line); }
+.fiche-source-texte { margin: 0; overflow-wrap: anywhere; }
+.fiche-source-lien { margin: var(--space-2) 0 0 calc(-1 * var(--space-3)); }
+
+/* « Lancer le mode cuisine » : reste en bas de l'écran */
+.fiche-bas {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: var(--space-6) calc(-1 * var(--screen-margin)) 0;
+  padding: var(--space-3) var(--screen-margin) calc(env(safe-area-inset-bottom) + var(--space-4));
+  border-top: 1px solid var(--line);
+  background: var(--background);
+}
+
+/* ===== Écran Modifier (#page-edition) ===== */
+.edition-contenu { padding: 0 var(--screen-margin); }
+.edition-titre-ecran { margin: var(--space-2) 0 0; text-align: left; overflow-wrap: anywhere; }
+.edition-section {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+.edition-section-titre { margin: 0 0 var(--space-2); color: var(--primary); }
+.edition-aide { margin: 0 0 var(--space-3); font-size: 15px; line-height: 22px; }
+.edition-etiquette {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--ink-muted);
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+/* Champs : fond surface, légère ombre intérieure, texte 17 px (l'iPhone
+   ne zoome pas sur un champ de 16 px ou plus) */
+.champ-saisie {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  box-shadow: var(--shadow-inset);
+  color: var(--ink);
+  font: var(--text-body);
+  font-size: 17px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.champ-saisie::placeholder { color: var(--ink-muted); font-style: italic; opacity: 1; }
+.champ-saisie:focus,
+.champ-saisie:focus-visible { outline: none; border-color: var(--primary); }
+textarea.champ-saisie { resize: vertical; line-height: 26px; }
+select.champ-saisie {
+  padding-right: var(--space-8);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357423B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 20px;
+}
+.edition-grille { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-3); }
+.edition-grille > div { display: flex; flex-direction: column; min-width: 0; }
+.edition-grille .edition-etiquette { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Photo : aperçu de 104 px et boutons à côté */
+.edition-photo { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
+.edition-photo-apercu { display: flex; flex-shrink: 0; }
+.edition-photo-boutons { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.edition-photo + .edition-aide { margin: var(--space-3) 0 0; }
+
+/* Étapes : une ligne par étape, numérotée (compteur CSS) */
+.edition-etapes { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; counter-reset: etape; }
+.edition-etape {
+  display: grid;
+  grid-template-columns: 28px 1fr auto var(--touch) var(--touch);
+  grid-template-areas:
+    "numero texte texte texte texte"
+    ".      duree vide  monter retirer";
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--surface-low);
+}
+.edition-etape:not(.edition-partie) { counter-increment: etape; }
+.edition-etape::before {
+  content: counter(etape);
+  grid-area: numero;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: 10px;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--on-primary);
+  font: var(--text-label);
+}
+.edition-etape .edition-etape-texte { grid-area: texte; min-height: 48px; resize: none; overflow: hidden; background: var(--card); }
+.edition-duree { grid-area: duree; display: flex; align-items: center; gap: var(--space-2); color: var(--ink-muted); }
+.edition-etape .edition-duree-champ { width: 72px; min-height: 44px; padding: var(--space-2); text-align: center; background: var(--card); }
+.edition-etape-monter { grid-area: monter; }
+.edition-etape-retirer { grid-area: retirer; }
+.edition-etape .btn-icone { border-color: transparent; background: none; color: var(--ink-muted); }
+.edition-etape-monter .icone { transform: rotate(-90deg); }
+.edition-etape:first-child .edition-etape-monter { visibility: hidden; }
+/* Titre de partie : pas de numéro ni de durée */
+.edition-partie {
+  grid-template-columns: 1fr var(--touch) var(--touch);
+  grid-template-areas: "texte monter retirer";
+  background: none;
+  padding-left: 0;
+}
+.edition-partie::before { content: none; }
+.edition-partie .edition-etape-texte {
+  font: var(--text-label);
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--primary);
+}
+.edition-etapes-boutons { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+
+.edition-supprimer { margin-top: var(--space-8); }
+.edition-supprimer.confirmer { background: var(--error); border-color: var(--error); color: var(--on-primary); }
+.edition-bas .message { margin: 0 0 var(--space-2); }
+
+/* ===== Mode Cuisine (#mode-cuisine) ===== */
+.cuisine-contenu {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 0 var(--screen-margin) calc(env(safe-area-inset-bottom) + var(--space-5));
+}
+.cuisine-barre {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: max(var(--space-3), calc(env(safe-area-inset-top) + var(--space-2))) 0 var(--space-3);
+}
+.cuisine-titre-recette {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cuisine-barre-place { width: var(--touch); flex-shrink: 0; }
+
+/* « ÉTAPE 4 SUR 6 » et barre en segments */
+.cuisine-progression { margin: var(--space-3) 0 var(--space-2); color: var(--primary); }
+.cuisine-segments { display: flex; gap: var(--space-1); }
+.cuisine-segments span {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-high);
+  transition: background-color var(--duration) var(--easing);
+}
+.cuisine-segments span.fait { background: var(--primary); }
+.cuisine-segments span.actuel { background: var(--primary); opacity: 0.45; }
+
+/* La carte de l'étape : numéro en grand, texte 26/36 */
+.cuisine-carte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  padding: var(--space-6) var(--space-5);
+}
+.cuisine-numero {
+  margin: 0;
+  font: 400 72px/72px var(--font-serif);
+  letter-spacing: var(--tracking-title);
+  color: var(--primary);
+}
+.cuisine-texte {
+  margin: 0;
+  font: var(--text-step);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Minuteur circulaire ambre */
+.cuisine-minuteur {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+}
+.minuteur-cercle { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+.minuteur-cercle svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.minuteur-piste { fill: none; stroke: var(--amber-tint); stroke-width: 8; }
+.minuteur-arc {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 250ms linear;
+}
+.minuteur-temps {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font: var(--text-quantity);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-amber-tint);
+}
+.minuteur-boutons { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+.btn-minuteur { background: var(--amber); border-color: var(--amber); color: var(--on-primary); min-width: 120px; }
+.btn-minuteur:active { background: var(--on-amber-tint); }
+.btn-minuteur:disabled { opacity: 1; background: var(--amber-tint); border-color: var(--amber-tint); color: var(--on-amber-tint); }
+.cuisine-minuteur.fini .minuteur-arc { stroke: var(--amber-tint); }
+
+/* Précédent / Suivant */
+.cuisine-boutons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.cuisine-boutons .btn { padding: 0 var(--space-3); }
+.cuisine-boutons .btn:disabled { opacity: 0.4; }
+
+/* Texte lu par VoiceOver seulement */
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minuteur-arc { transition: none; }
+}
+
+/* Écran « Photos et texte » : photo de la fiche (une seule, non envoyée) */
+.ia-aide-vignette { margin: -4px 0 12px; font-size: 14px; }
+.ia-vignette { width: calc((100% - 20px) / 3); margin-bottom: 4px; }
+#ia-message-vignette { margin: 10px 0 0; }
+/* Brouillon : rappel de la photo de la fiche choisie */
+.ia-rappel-vignette { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+.ia-rappel-vignette img {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+/* ---------- Ajout avec l'IA : photos et texte (Gemini) ---------- */
+/* Bouton du calque d'ajout : icône appareil photo + texte */
+.bouton-ouvrir-ia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 0;
+}
+.bouton-ouvrir-ia .icone-svg { width: 20px; height: 20px; }
+
+/* En-tête : bouton fermer + titre dans une pastille en verre */
+.ia-haut { display: flex; align-items: center; gap: 10px; }
+.ia-titre {
+  pointer-events: auto;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.page-ia .fiche-bloc h3 { display: flex; align-items: baseline; gap: 8px; }
+.ia-compte { font-size: 13px; font-weight: 600; color: var(--gris); }
+
+/* Miniatures : 3 par ligne, carrées, coins arrondis, ✕ en haut à droite */
+.ia-miniatures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 4px;
+}
+.ia-miniature {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface-high);
+  box-shadow: var(--verre-ombre);
+  animation: miniature-arrive 200ms var(--courbe);
+}
+@keyframes miniature-arrive { from { opacity: 0; transform: scale(0.92); } }
+.ia-miniature img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Zone d'appui de 44 px, rond visible de 30 px */
+.ia-retirer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ia-retirer::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: -1;
+  border-radius: 50%;
+  background: var(--scrim-strong);
+}
+.ia-retirer { isolation: isolate; }
+.page-ia #ia-ajouter-photo:disabled { opacity: 0.6; cursor: progress; }
+#ia-message-photos { margin: 10px 0 0; }
+
+/* Texte collé et lien */
+.ia-champs { display: flex; flex-direction: column; gap: 8px; }
+.ia-champs h3 { margin-bottom: 4px; }
+#ia-texte,
+#ia-lien {
+  width: 100%;
+  border: 1px solid var(--bouton-bord);
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 16px; /* 16px minimum : sinon l'iPhone zoome dans le champ */
+}
+#ia-texte { padding: 12px 16px; border-radius: 22px; resize: vertical; }
+#ia-lien { min-height: 48px; padding: 0 16px; border-radius: 24px; }
+#ia-texte::placeholder,
+#ia-lien::placeholder { color: var(--gris); }
+
+/* Note « envoyés à Google » : toujours visible au-dessus du bouton */
+.ia-avis {
+  margin: 16px 6px 10px;
+  font-size: 13px;
+  color: var(--gris);
+  text-align: center;
+}
+/* Gros bouton orange « Analyser avec l'IA » */
+.ia-gros { min-height: 60px; font-size: 18px; border-radius: 30px; }
+.bouton-action.principal:disabled { opacity: 0.45; cursor: default; filter: none; transform: none; }
+#ia-message { margin: 10px 0 0; }
+
+/* Pendant l'appel : roue qui tourne, texte, « Annuler » */
+.ia-chargement {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 28px 18px 18px;
+  border-radius: 30px;
+  text-align: center;
+}
+.ia-chargement p { margin: 0; font-weight: 700; }
+.ia-roue {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 4px solid var(--bleu-pale);
+  border-top-color: var(--accent);
+  animation: tourner 900ms linear infinite;
+}
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+/* Brouillon */
+.ia-brouillon { gap: 0; }
+.ia-brouillon .fiche-bloc { margin-top: 12px; }
+.ia-brouillon textarea { min-height: 96px; }
+.ia-aide-brouillon { margin: 10px 6px 0; font-size: 13px; }
+/* Bandeau orangé des avertissements (texte marine) */
+.ia-avertissements {
+  margin-top: 4px;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: var(--amber-tint);
+  border: 1px solid var(--outline);
+  color: var(--texte);
+  font-size: 14px;
+}
+.ia-avertissements ul { margin: 6px 0 0; padding-left: 20px; }
+.ia-avertissements li + li { margin-top: 4px; }
+.ia-manquants { margin-top: 12px; }
+.ia-manquants .ia-case { margin-top: 8px; }
+
+/* Case « Garder une photo » (44 px de haut) */
+form.edition .ia-case input,
+form.edition .ia-photo-choix input {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+}
+.ia-case {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ia-case input { width: 24px; height: 24px; flex-shrink: 0; accent-color: var(--bleu); }
+/* Choix de la photo à garder : miniatures avec bouton radio caché */
+.ia-choix-photo { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.ia-photo-choix {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color var(--duree) ease-out;
+}
+.ia-photo-choix input { position: absolute; opacity: 0; pointer-events: none; }
+.ia-photo-choix img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ia-photo-choix:has(input:checked) { outline-color: var(--accent); }
+.ia-photo-choix:has(input:focus-visible) { outline-color: var(--bleu); }
+#ia-message-brouillon { margin: 12px 0 0; }
+.ia-boutons { margin-top: 16px; }
+.ia-boutons .bouton-contour { margin-top: 0; min-height: 52px; border-radius: 26px; font-size: 16px; }
+
+/* ---------- Page Notes (Réglages → Notes), façon Rappels ---------- */
+/* Même fond dégradé que les fiches ; arrivée en fondu léger */
+.page-notes[open] { animation: fondu 220ms ease-out; }
+.notes-contenu {
+  /* place sous la dernière ligne pour qu'elle reste au-dessus du clavier */
+  padding-bottom: calc(var(--clavier-ecran, 0px) + env(safe-area-inset-bottom) + 48px);
+}
+
+/* Barre du haut : ‹ à gauche, … à droite (boutons ronds en verre, 48 px) */
+.notes-barre {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 0 6px;
+}
+.bouton-verre-rond {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: var(--verre-bord);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: var(--verre-ombre);
+  color: var(--bleu);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.bouton-verre-rond .icone-svg { width: 24px; height: 24px; stroke-width: 2.4; }
+.icone-plein { fill: currentColor; stroke: none; }
+
+/* Menu « … » : petite carte en verre sous le bouton */
+.notes-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  padding: 6px;
+  border-radius: 22px;
+  animation: fondu 180ms ease-out;
+}
+.notes-menu button {
+  min-height: 48px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 16px;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+}
+.notes-menu button + button { border-top: 1px solid var(--line); border-radius: 0 0 16px 16px; }
+.notes-menu .notes-menu-rouge { color: var(--rouge); }
+.notes-menu button:disabled { opacity: 0.4; cursor: default; }
+
+/* Titre « Notes » en grand */
+.notes-titre {
+  margin: 6px 4px 10px;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--texte);
+}
+/* « Copié », « Note supprimée »… : petite pastille qui disparaît seule */
+.notes-annonce {
+  display: inline-block;
+  margin: 0 4px 8px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: var(--bleu);
+  color: var(--on-primary);
+  font-size: 14px;
+  font-weight: 600;
+  animation: fondu 180ms ease-out;
+}
+
+/* Lignes : pas de carte ni de bordure, seulement un trait très fin
+   sous le texte (comme Rappels) */
+.notes-liste { list-style: none; padding: 0; margin: 0; }
+.note { position: relative; overflow: hidden; }
+.note::after {
+  content: "";
+  position: absolute;
+  left: 44px;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+}
+.note-glisse {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 11px 4px 11px 2px;
+  touch-action: pan-y; /* le défilement vertical reste au navigateur */
+  transition: transform 220ms var(--courbe);
+}
+.note-glisse.en-glissement { transition: none; }
+
+/* Cercle de 28 px (zone d'appui de 44 px autour) */
+.note-cercle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  margin-top: -1px;
+  padding: 0;
+  border: 2px solid var(--ink-muted);
+  border-radius: 50%;
+  background: transparent;
+  transition: background-color 180ms ease-out, border-color 180ms ease-out;
+}
+.note-cercle::after { content: ""; position: absolute; inset: -8px; }
+.note-crochet {
+  width: 18px;
+  height: 18px;
+  stroke: var(--on-primary);
+  stroke-width: 3;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 180ms ease-out, transform 220ms var(--courbe);
+}
+.note.fait .note-cercle { background: var(--bleu); border-color: var(--bleu); }
+.note.fait .note-crochet { opacity: 1; transform: none; }
+/* Ligne d'ajout : cercle en pointillés */
+.note-cercle-ajout { border-style: dashed; }
+
+/* Texte : 18 px, marine, sur plusieurs lignes si besoin ; le champ est
+   invisible (pas de bordure ni de fond) */
+.note-texte {
+  flex: 1;
+  min-width: 0;
+  min-height: 25px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--texte);
+  font: inherit;
+  font-size: 18px; /* au moins 16 px : sinon l'iPhone zoome dans le champ */
+  line-height: 1.4;
+  resize: none;
+  overflow: hidden;
+  word-break: break-word;
+}
+.note-texte::placeholder { color: var(--ink-muted); font-style: italic; }
+.note.fait .note-texte {
+  color: var(--gris);
+  text-decoration: line-through;
+  text-decoration-color: var(--ink-muted);
+}
+
+/* « Supprimer » rouge derrière la ligne, révélé en glissant vers la gauche */
+.note-supprimer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: none;
+  background: var(--rouge);
+  color: var(--on-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+  transition: width 220ms var(--courbe);
+}
+.note.en-glissement .note-supprimer { transition: none; }
+.note.en-glissement .note-supprimer,
+.note.ouverte .note-supprimer { visibility: visible; }
+.note.ouverte .note-supprimer { width: 96px; }
+
+/* Ordinateur (souris) : petit bouton ✕ discret au survol de la ligne */
+.note-supprimer-survol {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  margin-top: -3px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--gris);
+}
+.note-supprimer-survol .icone-svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .note-supprimer-survol { display: flex; opacity: 0; transition: opacity 150ms ease-out; }
+  .note:hover .note-supprimer-survol,
+  .note-supprimer-survol:focus-visible { opacity: 1; }
+  .note-supprimer-survol:hover { color: var(--rouge); background: var(--error-tint); }
+}
+
+.notes-vide { margin: 14px 4px 0 46px; font-size: 14px; color: var(--gris); }
+
+/* « Terminées (N) » : repliée par défaut, texte gris */
+.notes-bloc-faites { margin-top: 22px; }
+.notes-bascule {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--gris);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+}
+.notes-chevron { width: 18px; height: 18px; transition: transform 200ms var(--courbe); }
+.notes-bascule[aria-expanded="true"] .notes-chevron { transform: rotate(90deg); }
+
+/* ---------- Mentions TMDB et IGDB ---------- */
+.mentions {
+  margin-top: 28px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--gris);
+}
+.mentions img { display: inline-block; height: 16px; width: auto; }
+.mentions p { margin: 6px 0 0; }
+.mentions p a { color: inherit; text-decoration: underline; }
+
+/* ---------- Harmonisation (refonte, v1.11) ----------
+   Les écrans hérités de Wodo (saisie du +, « Photos et texte », Réglages,
+   fenêtre d'import) prennent les formes de la nouvelle DA : rayons de 8 et
+   12 px, libellés en capitales Hanken Grotesk, champs sur fond « surface ».
+   Placé après leurs règles d'origine : ces règles-ci l'emportent. */
+
+/* Boutons ronds (retour, fermer) : comme .btn-icone */
+.bouton-rond,
+.bouton-verre-rond,
+.fiche-retour {
+  width: var(--touch);
+  height: var(--touch);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  box-shadow: none;
+  color: var(--ink);
+}
+.bouton-rond .icone-svg,
+.bouton-verre-rond .icone-svg,
+.fiche-retour .icone-svg { stroke-width: 1.6; }
+
+/* Boutons des panneaux : rayon 8, capitales */
+.bouton-action,
+.bouton-contour,
+.bouton-ajout-ligne,
+.boutons-sauvegarde button,
+.boutons-fenetre button {
+  min-height: 48px;
+  border-radius: var(--radius-button);
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+.ia-gros { min-height: 56px; border-radius: var(--radius-button); font-size: 14px; }
+.ia-boutons .bouton-contour { border-radius: var(--radius-button); font-size: 12px; }
+/* Principal : terracotta plein */
+.bouton-ajout-ligne,
+.bouton-action.principal,
+.boutons-fenetre #bouton-sauver-avant,
+.boutons-sauvegarde button[type="submit"],
+.boutons-sauvegarde #bouton-exporter,
+.boutons-sauvegarde #bouton-importer {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+/* Secondaire et contour : contour sauge */
+.bouton-contour,
+.bouton-action.secondaire,
+.boutons-sauvegarde button[type="button"]:not(#bouton-exporter):not(#bouton-importer),
+.boutons-fenetre .secondaire {
+  border: 1px solid var(--sage);
+  background: none;
+  color: var(--sage);
+}
+.bouton-contour .icone-svg { color: var(--sage); stroke-width: 1.6; }
+.bouton-contour.mise-en-avant { border-color: var(--primary); background: var(--primary); color: var(--on-primary); }
+.bouton-action.supprimer,
+.boutons-fenetre .danger { border: 1px solid var(--error); background: none; color: var(--error); }
+.bouton-action.supprimer.confirmer,
+.boutons-fenetre .danger:active { background: var(--error); color: var(--on-primary); }
+
+/* Champs : fond surface, rayon 8, texte 17 px, indication en italique */
+#champ-titre,
+#champ-lien,
+#champ-note,
+.champ-reglage,
+form.edition input,
+form.edition select,
+form.edition textarea,
+.page-ia textarea,
+.page-ia input[type="url"],
+#ia-texte,
+#ia-lien {
+  min-height: 48px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  box-shadow: var(--shadow-inset);
+  color: var(--ink);
+  font: var(--text-body);
+  font-size: 17px;
+}
+#champ-titre::placeholder,
+#champ-lien::placeholder,
+#champ-note::placeholder,
+.champ-reglage::placeholder,
+form.edition input::placeholder,
+form.edition textarea::placeholder,
+.page-ia textarea::placeholder,
+.page-ia input::placeholder,
+#ia-texte::placeholder,
+#ia-lien::placeholder { color: var(--ink-muted); font-style: italic; opacity: 1; }
+#champ-titre:focus,
+#champ-lien:focus,
+#champ-note:focus,
+.champ-reglage:focus,
+form.edition input:focus,
+form.edition select:focus,
+form.edition textarea:focus,
+.page-ia textarea:focus,
+.page-ia input:focus,
+#ia-texte:focus,
+#ia-lien:focus { outline: none; border-color: var(--primary); box-shadow: none; }
+form.edition .ia-case input,
+form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
+
+/* Libellés des champs : capitales espacées */
+.etiquette {
+  color: var(--ink-muted);
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Messages : rayon 8 */
+.message { border-radius: var(--radius-button); font-size: 15px; line-height: 22px; }
+
+/* Panneaux (Réglages, saisie du +) et fenêtre d'import : coins de 20 px */
+.panneau { border-radius: 0 0 20px 20px; }
+.feuille { border-radius: 20px 20px 0 0; }
+#fenetre-import { border-radius: var(--radius-card); }
+.panneau-entete h2,
+.feuille-entete h2 { font: var(--text-card-title); }
+.version { font: var(--text-label-small); letter-spacing: var(--tracking-label-small); }
+.feuille-icone { color: var(--primary); }
+.feuille-icone .icone-svg { stroke-width: 1.6; }
+
+/* Réglages : lignes en cartes de 12 px, icône dans une pastille sauge */
+.ligne-reglage { border-radius: var(--radius-card); }
+.ligne-icone { background: var(--sage-tint); color: var(--on-sage-tint); }
+.ligne-icone .icone-svg { stroke-width: 1.6; }
+.ligne-titre { font: var(--text-card-title); font-size: 18px; }
+.ligne-sous-titre { font-style: italic; font-size: 15px; color: var(--ink-muted); }
+.badge { font: var(--text-label-small); letter-spacing: var(--tracking-label-small); }
+
+/* Choix Recette / Cocktail du + : pastilles sauge et ambre */
+.choix-menu { width: 92px; font: var(--text-label); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.menu-carte { gap: var(--space-2); padding: var(--space-4) var(--space-3); }
+.choix-menu[data-type="recette"] .rond-menu { background: var(--sage-tint); color: var(--on-sage-tint); }
+.choix-menu[data-type="cocktail"] .rond-menu { background: var(--amber-tint); color: var(--on-amber-tint); }
+.rond-menu .icone-svg { stroke-width: 1.6; }
+.menu-carte { border-radius: var(--radius-card); border: 1px solid var(--line); }
+
+/* « Photos et texte » : blocs en cartes de 12 px, titre sans pilule */
+.fiche-bloc.verre { border-radius: var(--radius-card); }
+.fiche-bloc h3 { font: var(--text-card-title); }
+.ia-titre {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.ia-compte { font: var(--text-label-small); letter-spacing: var(--tracking-label-small); text-transform: uppercase; }
+.ia-avis { font-style: italic; }
+.ia-avertissements { border-radius: var(--radius-card); }
+.ia-miniature,
+.ia-photo-choix { border-radius: var(--radius-button); }
+.ia-roue { border-color: var(--primary-tint); border-top-color: var(--primary); }
+#ia-texte { padding: var(--space-3); }
+#ia-lien { padding: 0 var(--space-3); }
+
+/* ---------- Replis ---------- */
+
+/* « Réduire la transparence » activé sur l'iPhone (Accessibilité) :
+   plus de flou ni de transparence, tout devient blanc opaque */
+@media (prefers-reduced-transparency: reduce) {
+  .verre,
+  .verre-flou,
+  .panneau,
+  .menu-carte,
+  .fiche-retour,
+  .bouton-verre-rond,
+  #fenetre-import {
+    background: var(--card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ---------- Animations des actions (v1.17) ---------- */
+/* Toutes entre 160 et 260 ms, coupées par « Réduire les animations » (plus bas) */
+
+/* Changement de page (Accueil ↔ Recettes, Cocktails, Favoris) : fondu qui monte */
+#page-accueil:not([hidden]),
+#page-categorie:not([hidden]) { animation: page-arrive 240ms var(--courbe); }
+@keyframes page-arrive { from { opacity: 0; transform: translateY(8px); } }
+
+/* Cartes des listes : elles arrivent l'une après l'autre (recherche, filtre, tri…) */
+.liste-cartes > li { animation: carte-arrive 240ms var(--courbe) backwards; }
+.liste-cartes > li:nth-child(2) { animation-delay: 30ms; }
+.liste-cartes > li:nth-child(3) { animation-delay: 60ms; }
+.liste-cartes > li:nth-child(4) { animation-delay: 90ms; }
+.liste-cartes > li:nth-child(5) { animation-delay: 120ms; }
+.liste-cartes > li:nth-child(6) { animation-delay: 150ms; }
+.liste-cartes > li:nth-child(n+7) { animation-delay: 180ms; }
+@keyframes carte-arrive { from { opacity: 0; transform: translateY(10px); } }
+
+/* Fiche : photo, ingrédients et étapes apparaissent en douceur ; les
+   quantités se redessinent en fondu quand on change les portions */
+.fiche-page[open] .fiche-photo img:not(.fiche-photo-fond) { animation: fondu 260ms ease-out; }
+.fiche-ingredients > li { animation: fondu 200ms ease-out backwards; }
+.fiche-etapes > li { animation: carte-arrive 240ms var(--courbe) backwards; }
+.fiche-etapes > li:nth-child(2) { animation-delay: 30ms; }
+.fiche-etapes > li:nth-child(3) { animation-delay: 60ms; }
+.fiche-etapes > li:nth-child(n+4) { animation-delay: 90ms; }
+
+/* Favori : le signet se remplit avec un petit rebond */
+#fiche-favori .icone { transition: fill var(--duration) var(--easing); }
+#fiche-favori .icone.plein { animation: rebond 260ms var(--courbe); }
+@keyframes rebond { 40% { transform: scale(1.25); } }
+
+/* Onglet de la barre du bas qui devient actif : l'icône remonte un peu */
+.tabbar-onglet.actif .icone { animation: rebond 240ms var(--courbe); }
+
+/* Filtres Tout / Recettes / Cocktails : petit rebond à l'appui */
+.filtre { transition: background-color var(--duration) var(--easing), border-color var(--duration) var(--easing), color var(--duration) var(--easing), transform var(--duration) var(--easing); }
+.filtre:active { transform: scale(0.96); }
+
+/* Messages (enregistré, erreur…) : arrivent en fondu */
+.message:not([hidden]) { animation: page-arrive 200ms var(--courbe); }
+
+/* Mode cuisine : la barre de progression se remplit en douceur */
+.cuisine-segments span { transition: background-color 220ms var(--easing), opacity 220ms var(--easing); }
+
+/* ---------- « Réduire les animations » activé sur l'appareil ---------- */
+/* Réglages iPhone > Accessibilité > Mouvement : on coupe toutes les animations */
+/* (app.js vérifie aussi ce réglage : la carte cochée disparaît alors d'un coup) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop {
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+  }
+  button:active,
+  .bouton-action:active,
+  .ligne-reglage:active,
+  .carte-fiche-corps:active,
+  .filtre:active { transform: none; }
+  /* La roue de chargement ne tourne plus : le texte « Analyse en cours… » suffit */
+  .ia-roue { animation: none; border-color: var(--accent); }
+}

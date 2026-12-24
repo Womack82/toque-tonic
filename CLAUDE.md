@@ -27,6 +27,30 @@
 - Utilisée surtout sur iPhone.
 - Les améliorations à faire et déjà faites sont suivies dans `TODO.md`.
 
+## Foody, la version de Chloé (depuis le 24/12/2026)
+
+- **Foody** est une copie de Toque&Tonic (v1.28) pour Chloé, la fille de
+  l'utilisateur, dans le dossier `foody/` de ce dépôt :
+  https://womack82.github.io/toque-tonic/foody/
+- Différences voulues : **pas de cocktails** (recettes seulement), et une
+  **liste de courses** (bouton « Ajouter à ma liste » sur une recette, doses
+  additionnées, envoi par texto, « Vider la liste »).
+- Tous ses noms techniques commencent par **« foody »** (localStorage,
+  IndexedDB « foody-photos », cache « foody-v… », sauvegardes
+  `format: "foody"`). Ne pas les changer. Son `service-worker.js` n'efface que
+  les caches « foody-… » ; celui de Toque&Tonic n'efface que les « toque-tonic-… ».
+- Foody n'accepte que ses propres sauvegardes (ni Toque&Tonic, ni Wodo).
+- Foody a sa **propre numérotation** (v1.0, v1.1…) : `VERSION` dans
+  `foody/app.js` et `NOM_CACHE` dans `foody/service-worker.js`, à changer à
+  chaque modification de Foody, comme pour Toque&Tonic.
+- **Page d'ajout de recette** (demande du 24/12/2026) : tout changement du
+  calque « Ajouter une recette » et de ce qu'il ouvre (import depuis un lien,
+  Instagram / Facebook avec Apify, « Photos et texte (IA) », consignes de
+  l'IA dans `ia.js`) s'applique **toujours aux deux apps**, Toque&Tonic et
+  Foody, chacune avec son numéro de version. Pour le reste, une correction
+  faite dans une app n'est pas reportée dans l'autre.
+- Ses améliorations sont suivies dans `TODO.md`, section « Foody ».
+
 ## Façon de travailler
 
 - L'utilisateur débute en programmation : explique brièvement ce que tu fais
