@@ -46,6 +46,7 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.31 — Rappel de sauvegarde (aussi Foody v1.5) : encadré ambre sur l'accueil quand il y a des recettes et qu'aucune sauvegarde n'a été exportée depuis 2 semaines (ou jamais), avec « Sauvegarder maintenant » qui ouvre Réglages → Sauvegarde ; la date est notée à chaque exportation réussie
 - [x] v1.32 — Copies automatiques (aussi Foody v1.6) : à chaque ajout de fiche, copie de toutes les fiches et notes (et de la liste de courses dans Foody), sans les photos ; les 2 dernières sont gardées dans l'app ; Réglages → Sauvegarde les liste avec date et nombre de fiches, bouton « Restaurer » avec confirmation. Ne protège pas contre la suppression de l'app (seul « Exporter » le fait)
 - [x] v1.33 — Calque d'ajout (aussi Foody v1.7) : à l'ouverture, le focus va sur le titre « Ajouter une recette » au lieu de la flèche de retour (plus d'anneau terracotta sur ce bouton)
+- [x] v1.34 — Accueil (aussi Foody v1.8) : bloc « Ajoutés récemment / Du plus récent au plus ancien » retiré, bouton « Trier » à droite du grand titre (l'ordre choisi reste lu par VoiceOver)
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier
 
 ## Foody (version de Chloé, dossier foody/)
@@ -58,3 +59,4 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.5 — Rappel de sauvegarde, comme Toque&Tonic v1.31
 - [x] v1.6 — Copies automatiques, comme Toque&Tonic v1.32 (avec la liste de courses)
 - [x] v1.7 — Plus d'anneau sur le premier bouton du calque d'ajout, comme Toque&Tonic v1.33
+- [x] v1.8 — Bloc « Toutes mes recettes » retiré, « Trier » à droite de « Mes recettes », comme Toque&Tonic v1.34

@@ -2227,3 +2227,9 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
 
 /* Titre du calque d'ajout : reçoit le focus à l'ouverture, sans anneau */
 #ajout-titre:focus { outline: none; }
+
+/* Accueil : grand titre à gauche, « Trier » à droite (Toque&Tonic v1.34, Foody v1.8) */
+.accueil-titre-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
+.accueil-titre-ligne .accueil-titre { margin: 0; min-width: 0; }
+.accueil-titre-ligne .btn-texte { flex-shrink: 0; margin-right: calc(-1 * var(--space-3)); }
+#liste-recents { margin-top: var(--space-5); }

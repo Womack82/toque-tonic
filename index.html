@@ -41,7 +41,15 @@
     <!-- Page d'accueil : « Mon carnet » -->
     <section id="page-accueil">
       <p class="surtitre">Mon carnet</p>
-      <h1 class="t-ecran accueil-titre">Ce que j'ai goûté</h1>
+      <!-- Grand titre et bouton Trier sur la même ligne (Toque&Tonic v1.34, Foody v1.8) -->
+      <div class="accueil-titre-ligne">
+        <h1 class="t-ecran accueil-titre">Ce que j'ai goûté</h1>
+        <!-- Trier : chaque appui passe à l'ordre suivant ; l'ordre est lu par VoiceOver -->
+        <button type="button" id="bouton-trier" class="btn btn-texte" aria-describedby="texte-tri">
+          <svg data-icone="trier"></svg>Trier
+        </button>
+      </div>
+      <p id="texte-tri" hidden>Du plus récent au plus ancien</p>
       <p class="t-italique accueil-sous-titre">Les plats et les verres que tu ne veux pas oublier.</p>
 
       <!-- Recherche : titre, ingrédient ou source -->
@@ -71,16 +79,6 @@
         <button type="button" id="rappel-sauvegarde-bouton" class="btn btn-principal">Sauvegarder maintenant</button>
       </div>
 
-      <div class="section-entete">
-        <div>
-          <h2 class="t-section">Ajoutés récemment</h2>
-          <p id="texte-tri" class="t-italique section-sous-titre">Du plus récent au plus ancien</p>
-        </div>
-        <!-- Trier : chaque appui passe à l'ordre suivant -->
-        <button type="button" id="bouton-trier" class="btn btn-texte" aria-describedby="texte-tri">
-          <svg data-icone="trier"></svg>Trier
-        </button>
-      </div>
       <ul id="liste-recents" class="liste-cartes"></ul>
       <p id="recents-vide" class="t-italique liste-vide" hidden></p>
     </section>
