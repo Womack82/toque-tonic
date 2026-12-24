@@ -62,6 +62,14 @@
   l'accord de l'utilisateur (demande faite le 15/11/2026). Le site GitHub
   Pages se met alors à jour tout seul.
 - **Pas de branche** (demande du 29/11/2026) : travaille, commite et pousse directement sur `main`, même si la session propose une branche `claude/…`. Ne crée ni branche ni pull request, sauf demande explicite.
+- **Données sur l'iPhone** (leçon du 24/12/2026, recettes perdues) : une app
+  ajoutée à l'écran d'accueil a sa **propre mémoire**, séparée de Safari ;
+  supprimer l'icône **efface toutes ses données**. Ne jamais conseiller de
+  supprimer, réinstaller ou « remettre » l'app sans avoir d'abord fait
+  confirmer à l'utilisateur qu'une sauvegarde exportée (fichier
+  `toque-tonic-….json` ou `foody-….json` dans Fichiers) existe et est récente.
+  Une nouvelle icône ne s'affiche qu'après réinstallation : le dire avec cet
+  avertissement.
 - Ne mets jamais une clé API dans un fichier suivi par Git sans le dire
   clairement à l'utilisateur. Aujourd'hui, la clé Gemini, la clé Apify
   (import Instagram / Facebook, depuis v1.24) et l'adresse du relais sont

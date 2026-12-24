@@ -7,12 +7,15 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.4";
+const VERSION = "v1.5";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « foody » : Wodo est publiée sur le même site
 // (womack82.github.io) et ses données commencent par « wodo ».
 const CLE_STOCKAGE = "foody";
+// Date de la dernière sauvegarde exportée (rappel de l'accueil, v1.31)
+const CLE_DERNIERE_SAUVEGARDE = "foody-derniere-sauvegarde";
+const JOURS_RAPPEL_SAUVEGARDE = 14;
 
 // Recettes et cocktails sont des FICHES à conserver : pas de case à cocher,
 // jamais « terminées ».
@@ -139,6 +142,34 @@ function texteSource(el) {
   return "";
 }
 
+// --- Rappel de sauvegarde (v1.31) ---
+// Les données ne sont que sur l'appareil : supprimer l'icône de l'écran
+// d'accueil de l'iPhone les efface. Si des fiches existent et que rien n'a
+// été exporté depuis 2 semaines (ou jamais), un encadré le rappelle.
+function lireDerniereSauvegarde() {
+  try {
+    const date = new Date(localStorage.getItem(CLE_DERNIERE_SAUVEGARDE) || "");
+    return Number.isNaN(date.getTime()) ? null : date;
+  } catch {
+    return null;
+  }
+}
+function majRappelSauvegarde() {
+  const rappel = document.getElementById("rappel-sauvegarde");
+  if (!rappel) return;
+  const nbFiches = elements.filter((el) => estFiche(el.type)).length;
+  const derniere = lireDerniereSauvegarde();
+  const jours = derniere ? (Date.now() - derniere.getTime()) / 86400000 : Infinity;
+  rappel.hidden = nbFiches === 0 || jours < JOURS_RAPPEL_SAUVEGARDE;
+  document.getElementById("rappel-sauvegarde-texte").textContent = derniere
+    ? `Ta dernière sauvegarde date de plus de 2 semaines. Exporte-la pour ne pas perdre tes recettes.`
+    : "Tes recettes ne sont gardées que sur ce téléphone. Fais une sauvegarde pour ne pas les perdre.";
+}
+function noterSauvegarde() {
+  try { localStorage.setItem(CLE_DERNIERE_SAUVEGARDE, new Date().toISOString()); } catch { /* sans gravité */ }
+  majRappelSauvegarde();
+}
+
 // La fiche contient-elle le texte cherché ? (titre, ingrédients, source)
 function correspond(el, cherche) {
   if (!cherche) return true;
@@ -151,6 +182,7 @@ function correspond(el, cherche) {
 function afficher(animer = false) {
   const fiches = elements.filter((el) => estFiche(el.type)).sort(TRIS[tri].comparer);
   texteTri.textContent = TRIS[tri].texte;
+  majRappelSauvegarde();
 
   // Accueil : filtre + recherche
   const cherche = simplifier(texteCherche.trim());
@@ -821,6 +853,11 @@ function afficherVue(nom) {
 
 document.getElementById("bouton-reglages").addEventListener("click", () => {
   afficherVue("menu");
+  panneauReglages.showModal();
+});
+// « Sauvegarder maintenant » (rappel de l'accueil) : ouvre Réglages → Sauvegarde
+document.getElementById("rappel-sauvegarde-bouton").addEventListener("click", () => {
+  afficherVue("sauvegarde");
   panneauReglages.showModal();
 });
 for (const ligne of document.querySelectorAll(".ligne-reglage")) {
@@ -2773,6 +2810,7 @@ async function exporter() {
   if (ecranTactile && navigator.canShare && navigator.canShare({ files: [fichier] })) {
     try {
       await navigator.share({ files: [fichier], title: nomFichier });
+      noterSauvegarde();
       return true;
     } catch (erreur) {
       // L'utilisateur a fermé le menu sans rien choisir : ce n'est pas une erreur
@@ -2790,6 +2828,7 @@ async function exporter() {
   lien.click();
   lien.remove();
   setTimeout(() => URL.revokeObjectURL(adresse), 1000); // libère la mémoire
+  noterSauvegarde();
   return true;
 }
 

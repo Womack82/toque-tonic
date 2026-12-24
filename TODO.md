@@ -43,6 +43,7 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.28 — IA : consigne précisée après tests sur une vraie légende Facebook (5 essais) : dose vague écrite en entier (« une poignée de persil », « 1 grosse c. à soupe d'ail ») et toujours signalée dans « À compléter » ; titres de partie traduits ; pas d'étape « Servir » ni d'étape sous-entendue ajoutée ; le code retire le « de » / « d' » en trop devant un ingrédient sans dose
 - [x] v1.29 — Ajout en 2 étapes (aussi dans Foody v1.4) : le calque demande d'abord « D'où vient ta recette ? » (Depuis un lien / Depuis des photos / Écrire la recette moi-même) ; « Depuis un lien » montre le champ du lien avec « Importer la recette » et les 3 étapes ; un site de recettes trouvé est enregistré et sa fiche s'ouvre ; « Passe par des photos » si la recette n'est que dans la vidéo ; la saisie à la main garde le titre et la note
 - [x] v1.30 — Icône : fond caramel clair (#C9A27A) au lieu du crème, sceau terracotta inchangé (toutes les tailles refaites, sources icons/icon-1024_1.svg et icons/favicon.svg)
+- [x] v1.31 — Rappel de sauvegarde (aussi Foody v1.5) : encadré ambre sur l'accueil quand il y a des recettes et qu'aucune sauvegarde n'a été exportée depuis 2 semaines (ou jamais), avec « Sauvegarder maintenant » qui ouvre Réglages → Sauvegarde ; la date est notée à chaque exportation réussie
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier
 
 ## Foody (version de Chloé, dossier foody/)
@@ -52,3 +53,4 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.2 — Liste de courses : bouton « Ajouter à ma liste » sur une recette (doses du nombre de personnes choisi) ; mêmes ingrédients additionnés si l'unité est compatible (g/kg, ml/cl/l, c. à soupe, c. à café, pincées, nombres) ; onglet « Courses » avec lignes à cocher et noms des recettes ; « M'envoyer la liste » (menu de partage → Messages, ce qui n'est pas coché) ; « Vider la liste » avec confirmation ; liste incluse dans les sauvegardes ; « de yaourt » au lieu de « d'yaourt »
 - [x] v1.3 — Onglets Accueil et Favoris retirés : barre du bas Recettes | + | Courses ; l'ancien Accueil devient la page « Mes recettes » (recherche, tri, toutes les recettes), page d'ouverture de l'app ; plus de signet favori sur les fiches
 - [x] v1.4 — Ajout en 2 étapes, comme Toque&Tonic v1.29 (choix lien / photos / à la main)
+- [x] v1.5 — Rappel de sauvegarde, comme Toque&Tonic v1.31

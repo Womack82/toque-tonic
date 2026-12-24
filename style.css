@@ -2169,3 +2169,17 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
 .lien-vers-photos { align-self: center; text-transform: none; letter-spacing: 0; font: 400 16px/22px var(--font-serif); text-align: center; }
 .lien-vers-photos.mise-en-avant { background: var(--primary-tint); }
 .bouton-importer-lien.btn-principal:disabled { opacity: 0.6; cursor: progress; }
+
+/* Rappel de sauvegarde de l'accueil (Toque&Tonic v1.31, Foody v1.5) */
+.rappel-sauvegarde {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--amber-tint);
+  color: var(--on-amber-tint);
+}
+.rappel-sauvegarde-texte { margin: 0; font: var(--text-body); }
