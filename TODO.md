@@ -46,3 +46,4 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 ## Foody (version de Chloé, dossier foody/)
 
 - [x] v1.0 — Création de Foody à partir de Toque&Tonic v1.28 : dossier foody/, noms techniques « foody », sauvegardes « foody » seulement (Toque&Tonic et Wodo refusées), prénom par défaut « Chloé », icône sceau vert sauge avec un « F »
+- [x] v1.1 — Cocktails retirés : plus de filtres Tout / Recettes / Cocktails, plus d'onglet Cocktails, le + ouvre directement l'ajout d'une recette, plus de choix du type (modifier, IA), l'IA ne crée que des recettes

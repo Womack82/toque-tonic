@@ -1,13 +1,13 @@
 // ============================================================
-// app.js : toute la logique de Foody (recettes et cocktails)
-// Née d'une copie de Wodo (v1.30), dont on a retiré films, séries et jeux
+// app.js : toute la logique de Foody (recettes et liste de courses)
+// Copie de Toque&Tonic v1.28 (elle-même née de Wodo), sans les cocktails
 // ============================================================
 
 // Numéro de version affiché dans Réglages.
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.0";
+const VERSION = "v1.1";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « foody » : Wodo est publiée sur le même site
@@ -79,7 +79,8 @@ const messageVide = document.getElementById("message-vide");
 const onglets = document.querySelectorAll(".tabbar-onglet");
 
 // Nom du type affiché sous le titre des cartes
-const NOMS_SIMPLES = { recette: "Recette", cocktail: "Cocktail" };
+// Foody : recettes seulement (le code des cocktails reste, inutilisé)
+const NOMS_SIMPLES = { recette: "Recette" };
 
 // Icônes des types (tracés de icones.js) : toque, coupe à cocktail
 const ICONES_TYPES = { recette: ICONES.toque, cocktail: ICONES.coupe };
@@ -158,7 +159,7 @@ function afficher(animer = false) {
   listeRecents.replaceChildren(...visiblesAccueil.map(creerCarte));
   recentsVide.hidden = visiblesAccueil.length > 0;
   if (fiches.length === 0) {
-    recentsVide.textContent = "Ton carnet est encore vide. Appuie sur + pour ajouter ta première recette ou ton premier cocktail.";
+    recentsVide.textContent = "Ton carnet est encore vide. Appuie sur + pour ajouter ta première recette.";
   } else if (cherche) {
     recentsVide.textContent = `Rien ne correspond à « ${texteCherche.trim()} ».`;
   } else {
@@ -959,11 +960,10 @@ document.getElementById("menu-fermer").addEventListener("click", fermerMenu);
 // boutons (pointer-events), ils arrivent donc sur le <dialog> lui-même
 fermerSurVoile(menuCategories, fermerMenu);
 
-// Bouton + : sur Recettes ou Cocktails, saisie directe dans cette catégorie
-// (pendant l'appui : le clavier s'ouvre) ; ailleurs, menu des catégories
+// Bouton + : saisie directe d'une recette (pendant l'appui : le clavier
+// s'ouvre). Foody n'a pas de cocktails, donc pas de menu des catégories.
 document.getElementById("bouton-ajouter").addEventListener("click", () => {
-  if (estFiche(pageActive)) ouvrirAjout(pageActive);
-  else ouvrirMenu();
+  ouvrirAjout("recette");
 });
 // Flèche de retour : on referme le calque et on revient au menu
 document.getElementById("ajout-retour").addEventListener("click", () => {
@@ -2676,7 +2676,7 @@ function pluriel(nombre, mot) {
 // Résumé lisible d'une liste : "12 recettes, 5 cocktails"
 function resumer(lesElements) {
   const recettes = lesElements.filter((e) => e.type === "recette").length;
-  return `${pluriel(recettes, "recette")}, ${pluriel(lesElements.length - recettes, "cocktail")}`;
+  return pluriel(recettes, "recette");
 }
 
 // Proposer le fichier à l'utilisateur.

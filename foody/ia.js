@@ -1,5 +1,5 @@
 // ============================================================
-// ia.js : créer une fiche (recette, cocktail) avec l'IA Gemini (Google)
+// ia.js : créer une fiche recette avec l'IA Gemini (Google)
 // à partir de photos et / ou d'un texte collé.
 // Ce fichier ne s'occupe pas de l'affichage (voir app.js) :
 // 1. la clé et le modèle Gemini (gardés sur l'appareil) ;
@@ -219,8 +219,8 @@ const CONSIGNE_RESEAU_SOCIAL_IA = `Le texte collé est la légende d'une publica
 - etapes : réécris la préparation en étapes claires, à l'infinitif (« Faire revenir les lardons »), une action par étape, en gardant les temps, les feux et les températures indiqués. Si la recette a plusieurs parties (par exemple une sauce et une garniture), commence chaque partie par un titre "# Nom de la partie", traduit en français (« Honey Garlic Chicken » → « # Poulet au miel et à l'ail »). « Serve & enjoy » ou « Bon appétit » ne font pas une étape.
 - N'invente aucune dose, aucun temps, aucune étape : ce qui manque va dans "manquants". Une étape sous-entendue (par exemple cuire les pâtes) n'est pas ajoutée à "etapes" : elle est seulement signalée dans "manquants".`;
 
-const CONSIGNE_ANALYSE_IA = `Tu lis une recette de cuisine ou de cocktail à partir de photos et / ou d'un texte collé.
-Ces éléments décrivent une seule recette (ou un seul cocktail). Fusionne-les, ne duplique pas les informations, et n'invente rien.
+const CONSIGNE_ANALYSE_IA = `Tu lis une recette de cuisine à partir de photos et / ou d'un texte collé.
+Ces éléments décrivent une seule recette. Fusionne-les, ne duplique pas les informations, et n'invente rien.
 En cas de contradiction entre une photo et le texte collé, garde la valeur du texte collé et signale le conflit dans "avertissements".
 ${REGLES_FORMAT_IA}`;
 
@@ -407,7 +407,7 @@ function nettoyerFicheIa(brut, typeDemande) {
   }).filter(Boolean).slice(0, LIMITES_FICHE.etapes);
 
   const fiche = {
-    type: brut.type === "recette" || brut.type === "cocktail" ? brut.type : typeDemande,
+    type: "recette", // Foody : jamais de cocktail
     titre: texte(brut.titre, LIMITES_FICHE.longueurTitre),
     portions: entier(brut.portions, LIMITES_FICHE.portionsMax),
     tempsPreparation: entier(brut.tempsPreparation, LIMITES_FICHE.minutesMax),
