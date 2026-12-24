@@ -819,7 +819,9 @@
           <svg viewBox="0 0 24 24" class="icone-svg" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
         </button>
         <span id="ajout-icone" class="feuille-icone"></span>
-        <h2 id="ajout-titre">Ajouter une recette</h2>
+        <!-- tabindex + autofocus : à l'ouverture, le focus va sur le titre et non sur
+             la flèche de retour (pas d'anneau terracotta sur un bouton) -->
+        <h2 id="ajout-titre" tabindex="-1" autofocus>Ajouter une recette</h2>
         <button type="button" id="ajout-fermer" class="bouton-rond" aria-label="Fermer">
           <svg viewBox="0 0 24 24" class="icone-svg" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>

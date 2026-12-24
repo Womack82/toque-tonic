@@ -2191,3 +2191,6 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
 .copie { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); border-radius: var(--radius-card); background: var(--surface-low); }
 .copie-texte { font-size: 15px; line-height: 21px; color: var(--ink); }
 .copie .btn { flex-shrink: 0; }
+
+/* Titre du calque d'ajout : reçoit le focus à l'ouverture, sans anneau */
+#ajout-titre:focus { outline: none; }
