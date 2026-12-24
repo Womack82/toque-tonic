@@ -42,6 +42,7 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.27 — IA : modèle par défaut gemini-3.5-flash-lite (environ 5 s au lieu de 110 à 200 s pour gemini-3.5-flash, test du 18/12/2026) ; l'ancien modèle par défaut enregistré dans les Réglages passe une fois au nouveau
 - [x] v1.28 — IA : consigne précisée après tests sur une vraie légende Facebook (5 essais) : dose vague écrite en entier (« une poignée de persil », « 1 grosse c. à soupe d'ail ») et toujours signalée dans « À compléter » ; titres de partie traduits ; pas d'étape « Servir » ni d'étape sous-entendue ajoutée ; le code retire le « de » / « d' » en trop devant un ingrédient sans dose
 - [x] v1.29 — Ajout en 2 étapes (aussi dans Foody v1.4) : le calque demande d'abord « D'où vient ta recette ? » (Depuis un lien / Depuis des photos / Écrire la recette moi-même) ; « Depuis un lien » montre le champ du lien avec « Importer la recette » et les 3 étapes ; un site de recettes trouvé est enregistré et sa fiche s'ouvre ; « Passe par des photos » si la recette n'est que dans la vidéo ; la saisie à la main garde le titre et la note
+- [x] v1.30 — Icône : fond caramel clair (#C9A27A) au lieu du crème, sceau terracotta inchangé (toutes les tailles refaites, sources icons/icon-1024_1.svg et icons/favicon.svg)
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier
 
 ## Foody (version de Chloé, dossier foody/)
