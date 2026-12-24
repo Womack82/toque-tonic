@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.5";
+const VERSION = "v1.6";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « foody » : Wodo est publiée sur le même site
@@ -16,6 +16,9 @@ const CLE_STOCKAGE = "foody";
 // Date de la dernière sauvegarde exportée (rappel de l'accueil, v1.31)
 const CLE_DERNIERE_SAUVEGARDE = "foody-derniere-sauvegarde";
 const JOURS_RAPPEL_SAUVEGARDE = 14;
+// Copies automatiques (v1.32) : les 2 dernières, faites à chaque ajout
+const CLE_COPIES = "foody-copies";
+const COPIES_MAX = 2;
 
 // Recettes et cocktails sont des FICHES à conserver : pas de case à cocher,
 // jamais « terminées ».
@@ -380,7 +383,81 @@ function ajouter(titre, type, infos = null) {
   }
   elements.push(el);
   sauvegarder();
+  faireCopieAuto();
   afficher();
+}
+
+// --- Copies automatiques (v1.32) ---
+// À chaque ajout, une copie de toutes les fiches et des notes (sans les
+// photos, trop lourdes) est rangée dans la mémoire de l'app ; on garde les
+// 2 dernières. Elles servent en cas d'erreur (fiche supprimée, import
+// raté) ; elles disparaissent avec l'app si l'icône est supprimée.
+function lireCopies() {
+  try {
+    const copies = JSON.parse(localStorage.getItem(CLE_COPIES));
+    return Array.isArray(copies) ? copies.filter((c) => c && Array.isArray(c.elements) && typeof c.date === "string") : [];
+  } catch {
+    return [];
+  }
+}
+function faireCopieAuto() {
+  const copie = {
+    date: new Date().toISOString(),
+    elements: JSON.parse(JSON.stringify(elements)),
+    notes: typeof notesPourExport === "function" ? notesPourExport() : null,
+  };
+  if (typeof lireCourses === "function") copie.courses = lireCourses(); // Foody
+  const copies = [copie, ...lireCopies()].slice(0, COPIES_MAX);
+  try {
+    localStorage.setItem(CLE_COPIES, JSON.stringify(copies));
+  } catch {
+    // Mémoire pleine : on garde au moins la copie la plus récente
+    try { localStorage.setItem(CLE_COPIES, JSON.stringify([copie])); } catch { /* tant pis */ }
+  }
+  afficherCopies();
+}
+function afficherCopies() {
+  const liste = document.getElementById("liste-copies");
+  if (!liste) return;
+  const copies = lireCopies();
+  document.getElementById("copies-vide").hidden = copies.length > 0;
+  liste.replaceChildren(...copies.map((copie, rang) => {
+    const li = document.createElement("li");
+    li.className = "copie";
+    const texte = document.createElement("span");
+    texte.className = "copie-texte";
+    const quand = new Date(copie.date).toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    const nb = copie.elements.filter((el) => estFiche(el.type)).length;
+    texte.textContent = `${rang === 0 ? "Dernière copie" : "Copie précédente"} : ${quand} · ${pluriel(nb, "fiche")}`;
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "btn btn-secondaire";
+    bouton.textContent = "Restaurer";
+    bouton.addEventListener("click", () => restaurerCopie(rang));
+    li.append(texte, bouton);
+    return li;
+  }));
+}
+function restaurerCopie(rang) {
+  const copie = lireCopies()[rang];
+  if (!copie) return;
+  const nb = copie.elements.filter((el) => estFiche(el.type)).length;
+  if (!window.confirm(`Remplacer toutes tes fiches par cette copie (${pluriel(nb, "fiche")}) ? Ce qui a été ajouté ou modifié depuis sera perdu.`)) return;
+  const anciens = elements;
+  elements = copie.elements;
+  try {
+    sauvegarder();
+    if (Array.isArray(copie.notes)) remplacerNotes(copie.notes);
+    if (Array.isArray(copie.courses) && typeof ecrireCourses === "function") ecrireCourses(copie.courses);
+  } catch {
+    elements = anciens;
+    sauvegarder();
+    afficherMessage("Impossible de restaurer la copie (mémoire pleine ?). Rien n'a été modifié.", false);
+    return;
+  }
+  afficher();
+  if (typeof afficherCourses === "function") afficherCourses();
+  afficherMessage(`Copie restaurée : ${pluriel(nb, "fiche")}.`, true);
 }
 
 // « Réduire les animations » activé sur le téléphone ?
@@ -848,7 +925,10 @@ function afficherVue(nom) {
   reglagesRetour.hidden = nom === "menu";
   // Sauvegarde : les photos sont préparées tout de suite, pour que le
   // menu de partage s'ouvre sans attendre après « Exporter »
-  if (nom === "sauvegarde") preparerPhotosExport();
+  if (nom === "sauvegarde") {
+    preparerPhotosExport();
+    afficherCopies();
+  }
 }
 
 document.getElementById("bouton-reglages").addEventListener("click", () => {

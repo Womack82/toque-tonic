@@ -219,6 +219,13 @@
         <input type="file" id="champ-fichier" accept=".json,application/json" hidden>
         <!-- Message de réussite ou d'erreur -->
         <p id="message-sauvegarde" class="message" role="status" hidden></p>
+        <!-- Copies automatiques (v1.32) : les 2 dernières, faites à chaque ajout -->
+        <div class="copies-auto">
+          <h3 class="t-libelle">Copies automatiques</h3>
+          <p class="aide">À chaque recette ajoutée, l'app garde une copie de toutes tes fiches et notes (les 2 dernières, sans les photos). Elles restent dans l'app : utiles après une erreur (fiche supprimée, import raté), mais elles disparaissent si l'app est supprimée. Pour ça, seul « Exporter » protège.</p>
+          <ul id="liste-copies" class="liste-copies"></ul>
+          <p id="copies-vide" class="aide">Aucune copie pour l'instant : la première sera faite au prochain ajout.</p>
+        </div>
       </div>
 
       <!-- Relais Cloudflare (import de recettes) : adresse gardée sur cet appareil -->

@@ -44,6 +44,7 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.29 — Ajout en 2 étapes (aussi dans Foody v1.4) : le calque demande d'abord « D'où vient ta recette ? » (Depuis un lien / Depuis des photos / Écrire la recette moi-même) ; « Depuis un lien » montre le champ du lien avec « Importer la recette » et les 3 étapes ; un site de recettes trouvé est enregistré et sa fiche s'ouvre ; « Passe par des photos » si la recette n'est que dans la vidéo ; la saisie à la main garde le titre et la note
 - [x] v1.30 — Icône : fond caramel clair (#C9A27A) au lieu du crème, sceau terracotta inchangé (toutes les tailles refaites, sources icons/icon-1024_1.svg et icons/favicon.svg)
 - [x] v1.31 — Rappel de sauvegarde (aussi Foody v1.5) : encadré ambre sur l'accueil quand il y a des recettes et qu'aucune sauvegarde n'a été exportée depuis 2 semaines (ou jamais), avec « Sauvegarder maintenant » qui ouvre Réglages → Sauvegarde ; la date est notée à chaque exportation réussie
+- [x] v1.32 — Copies automatiques (aussi Foody v1.6) : à chaque ajout de fiche, copie de toutes les fiches et notes (et de la liste de courses dans Foody), sans les photos ; les 2 dernières sont gardées dans l'app ; Réglages → Sauvegarde les liste avec date et nombre de fiches, bouton « Restaurer » avec confirmation. Ne protège pas contre la suppression de l'app (seul « Exporter » le fait)
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier
 
 ## Foody (version de Chloé, dossier foody/)
@@ -54,3 +55,4 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.3 — Onglets Accueil et Favoris retirés : barre du bas Recettes | + | Courses ; l'ancien Accueil devient la page « Mes recettes » (recherche, tri, toutes les recettes), page d'ouverture de l'app ; plus de signet favori sur les fiches
 - [x] v1.4 — Ajout en 2 étapes, comme Toque&Tonic v1.29 (choix lien / photos / à la main)
 - [x] v1.5 — Rappel de sauvegarde, comme Toque&Tonic v1.31
+- [x] v1.6 — Copies automatiques, comme Toque&Tonic v1.32 (avec la liste de courses)
