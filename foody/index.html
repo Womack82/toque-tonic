@@ -84,10 +84,23 @@
       <p id="message-vide" class="t-italique liste-vide" hidden></p>
 
     </section>
+
+    <!-- Page « Courses » : liste à cocher, envoi par texto, vider (courses.js) -->
+    <section id="page-courses" hidden>
+      <h1 class="t-ecran">Ma liste de courses</h1>
+      <p id="compte-courses" class="t-italique compte-categorie"></p>
+      <ul id="liste-courses" class="liste-courses"></ul>
+      <p id="courses-vide" class="t-italique liste-vide" hidden>Ta liste est vide. Sur une recette, touche « Ajouter à ma liste ».</p>
+      <div id="courses-actions" class="courses-actions" hidden>
+        <button type="button" id="courses-envoyer" class="btn btn-principal btn-bloc btn-grand">M'envoyer la liste</button>
+        <button type="button" id="courses-vider" class="btn btn-danger btn-bloc">Vider la liste</button>
+      </div>
+      <p id="courses-message" class="message" role="status" hidden></p>
+    </section>
   </main>
 
   <!-- Barre d'onglets flottante, sur toutes les pages :
-       Accueil, Recettes | bouton + | Favoris.
+       Accueil, Recettes | bouton + | Courses, Favoris.
        data-page : la page ouverte par l'onglet (voir allerA dans app.js) -->
   <nav class="tabbar" aria-label="Navigation">
     <button type="button" class="tabbar-onglet" data-page="accueil"><svg data-icone="maison"></svg>Accueil</button>
@@ -96,6 +109,7 @@
     <button type="button" id="bouton-ajouter" class="tabbar-plus" aria-label="Ajouter une recette">
       <svg data-icone="plus"></svg>
     </button>
+    <button type="button" class="tabbar-onglet" data-page="courses"><svg data-icone="panier"></svg>Courses</button>
     <button type="button" class="tabbar-onglet" data-page="favoris"><svg data-icone="signet"></svg>Favoris</button>
   </nav>
 
@@ -508,6 +522,11 @@
           </div>
         </div>
         <ul id="fiche-ingredients" class="fiche-ingredients"></ul>
+        <!-- Foody : ajoute les ingrédients (doses des portions choisies) à la liste de courses -->
+        <button type="button" id="fiche-ajouter-courses" class="btn btn-secondaire btn-bloc btn-grand fiche-ajouter-courses">
+          <svg data-icone="panier"></svg>Ajouter à ma liste
+        </button>
+        <p id="fiche-message-courses" class="message" role="status" hidden></p>
       </section>
 
       <!-- Étapes : blocs numérotés ; « # Titre » = titre de partie -->
@@ -864,6 +883,7 @@
   <script src="ia.js"></script>
   <script src="photos.js"></script>
   <script src="app.js"></script>
+  <script src="courses.js"></script>
   <script src="notes.js"></script>
 </body>
 </html>

@@ -17,6 +17,7 @@ const ICONES = {
   toque: "M7 14.5A4 4 0 0 1 6.3 6.6 A5.7 5.7 0 0 1 17.7 6.6 A4 4 0 0 1 17 14.5 M7 14.5V20h10v-5.5 M7 17h10",
   coupe: "M4.5 5h15L12 13z M12 13v6.5 M8 19.5h8",
   signet: "M7 4h10v16l-5-3.8L7 20z",
+  panier: "M4 9.5h16l-1.6 9.5H5.6z M8 9.5l3-5 M16 9.5l-3-5 M9.5 13v3 M14.5 13v3",
   grille: "M4.5 4.5h6v6h-6z M13.5 4.5h6v6h-6z M4.5 13.5h6v6h-6z M13.5 13.5h6v6h-6z",
   plus: "M12 5v14 M5 12h14",
   profil: cercle(12, 8, 4) + " M4.5 20.5a7.5 7.5 0 0 1 15 0",

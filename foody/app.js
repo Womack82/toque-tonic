@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.1";
+const VERSION = "v1.2";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « foody » : Wodo est publiée sur le même site
@@ -220,9 +220,12 @@ boutonTrier.addEventListener("click", () => {
 function allerA(page) {
   pageActive = page;
   const accueil = page === "accueil";
+  const courses = page === "courses"; // Foody : liste de courses (courses.js)
   pageAccueil.hidden = !accueil;
-  pageCategorie.hidden = accueil;
-  if (!accueil) titreCategorie.textContent = NOMS_PLURIELS[page];
+  pageCategorie.hidden = accueil || courses;
+  document.getElementById("page-courses").hidden = !courses;
+  if (courses && typeof afficherCourses === "function") afficherCourses();
+  if (!accueil && !courses) titreCategorie.textContent = NOMS_PLURIELS[page];
   // Onglet de la page surligné dans la barre
   // (aria-current indique la page aux lecteurs d'écran)
   for (const onglet of onglets) {
@@ -1392,6 +1395,7 @@ function ouvrirFiche(id) {
   idFiche = id;
   personnesFiche = null;
   ficheMessagePhoto.hidden = true;
+  if (typeof oublierMessageCourses === "function") oublierMessageCourses();
   afficherFiche();
   verrouillerPage();
   pageFiche.showModal();
@@ -1678,7 +1682,8 @@ function afficherIngredients(el) {
 function liaisonIngredient(quantite, nom) {
   const avecUnite = /[a-zA-ZÀ-ÿ.]$/.test(quantite.trim());
   if (!avecUnite || /^(de|du|des|d')(\s|$)/i.test(nom)) return " ";
-  return /^([aeiouyàâäéèêëîïôöùûüœæ]|h(uile|erbe))/i.test(nom) ? " d'" : " de ";
+  // (pas de « y » : « de yaourt », v1.2 de Foody)
+  return /^([aeiouàâäéèêëîïôöùûüœæ]|h(uile|erbe))/i.test(nom) ? " d'" : " de ";
 }
 
 // Boutons − et + (minimum 1 personne), et « Revenir à … »
@@ -2712,6 +2717,7 @@ async function exporter() {
     elements: elements,
     notes: notesPourExport(), // version 9 : notes de Réglages → Notes
     photos: await preparerPhotosExport(), // version 11 : photos des fiches
+    courses: lireCourses(), // Foody : liste de courses
   };
   const texte = JSON.stringify(donnees, null, 2); // indenté : lisible à l'œil
   const date = new Date().toLocaleDateString("sv-SE"); // donne "2026-11-09"
@@ -2823,7 +2829,8 @@ function verifierFichier(donnees) {
 
   // Notes (version 9, facultatives) : null si le fichier n'en contient pas
   // (les notes actuelles seront alors gardées) ; vérifiées dans notes.js
-  return { elements: nouveauxElements, notes: verifierNotesFichier(donnees.notes), photos, ignores };
+  return { elements: nouveauxElements, notes: verifierNotesFichier(donnees.notes), photos, ignores,
+    courses: verifierCoursesFichier(donnees.courses) };
 }
 
 // Fichier de Wodo : « Les 42 films, séries et jeux du fichier sont laissés de côté. »
@@ -2909,6 +2916,7 @@ async function remplacerListe() {
     // Notes du fichier (s'il en contient) ; en cas d'échec, notes.js
     // remet les anciennes et on remet aussi la liste
     if (enAttente.notes !== null) remplacerNotes(enAttente.notes);
+    if (enAttente.courses !== null) ecrireCourses(enAttente.courses); // Foody
   } catch (erreur) {
     // Mémoire du téléphone pleine, etc. : on remet tout comme avant
     elements = anciensElements;

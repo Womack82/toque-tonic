@@ -2128,3 +2128,33 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
   /* La roue de chargement ne tourne plus : le texte « Analyse en cours… » suffit */
   .ia-roue { animation: none; border-color: var(--accent); }
 }
+
+/* ============================================================
+   Foody : liste de courses (courses.js, v1.2)
+   ============================================================ */
+.fiche-ajouter-courses { margin-top: var(--space-4); }
+.fiche-ajouter-courses svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+#fiche-message-courses { margin-top: var(--space-3); }
+
+.liste-courses { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.course-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.course-ligne input { width: 24px; height: 24px; margin: 0; flex-shrink: 0; accent-color: var(--sage); }
+.course-textes { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.course-texte { font: var(--text-body); color: var(--ink); }
+.course-recettes { font: var(--text-label); letter-spacing: var(--tracking-label); color: var(--ink-muted); text-transform: uppercase; }
+.course.cochee .course-ligne { background: var(--surface-low); box-shadow: none; }
+.course.cochee .course-texte,
+.course.cochee .course-texte .ingredient-dose { color: var(--ink-muted); text-decoration: line-through; }
+.courses-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); }
+#courses-message { margin-top: var(--space-3); }
