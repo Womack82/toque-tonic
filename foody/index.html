@@ -38,10 +38,11 @@
       </button>
     </header>
 
-    <!-- Page d'accueil : « Mon carnet » -->
+    <!-- Foody (v1.3) : l'ancien Accueil est la page « Recettes » (recherche, tri,
+         toutes les recettes) ; c'est la page d'ouverture de l'app -->
     <section id="page-accueil">
       <p class="surtitre">Mon carnet</p>
-      <h1 class="t-ecran accueil-titre">Ce que j'ai goûté</h1>
+      <h1 class="t-ecran accueil-titre">Mes recettes</h1>
       <p class="t-italique accueil-sous-titre">Les plats que tu ne veux pas oublier.</p>
 
       <!-- Recherche : titre, ingrédient ou source -->
@@ -64,7 +65,7 @@
 
       <div class="section-entete">
         <div>
-          <h2 class="t-section">Ajoutés récemment</h2>
+          <h2 class="t-section">Toutes mes recettes</h2>
           <p id="texte-tri" class="t-italique section-sous-titre">Du plus récent au plus ancien</p>
         </div>
         <!-- Trier : chaque appui passe à l'ordre suivant -->
@@ -100,17 +101,15 @@
   </main>
 
   <!-- Barre d'onglets flottante, sur toutes les pages :
-       Accueil, Recettes | bouton + | Courses, Favoris.
+       Recettes | bouton + | Courses (Foody v1.3).
        data-page : la page ouverte par l'onglet (voir allerA dans app.js) -->
   <nav class="tabbar" aria-label="Navigation">
-    <button type="button" class="tabbar-onglet" data-page="accueil"><svg data-icone="maison"></svg>Accueil</button>
-    <button type="button" class="tabbar-onglet" data-page="recette"><svg data-icone="toque"></svg>Recettes</button>
+    <button type="button" class="tabbar-onglet" data-page="accueil"><svg data-icone="toque"></svg>Recettes</button>
     <!-- Ouvre directement la saisie d'une recette -->
     <button type="button" id="bouton-ajouter" class="tabbar-plus" aria-label="Ajouter une recette">
       <svg data-icone="plus"></svg>
     </button>
     <button type="button" class="tabbar-onglet" data-page="courses"><svg data-icone="panier"></svg>Courses</button>
-    <button type="button" class="tabbar-onglet" data-page="favoris"><svg data-icone="signet"></svg>Favoris</button>
   </nav>
 
   <!-- Panneau Réglages : descend du haut, sur un voile sombre.
@@ -456,7 +455,7 @@
         <button type="button" id="fiche-modifier" class="btn-icone" aria-label="Modifier la fiche">
           <svg data-icone="crayon"></svg>
         </button>
-        <button type="button" id="fiche-favori" class="btn-icone" aria-pressed="false" aria-label="Favori">
+        <button type="button" id="fiche-favori" class="btn-icone" aria-pressed="false" aria-label="Favori" hidden>
           <svg data-icone="signet"></svg>
         </button>
       </div>

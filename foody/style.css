@@ -2158,3 +2158,6 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
 .course.cochee .course-texte .ingredient-dose { color: var(--ink-muted); text-decoration: line-through; }
 .courses-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-6); }
 #courses-message { margin-top: var(--space-3); }
+
+/* Foody v1.3 : barre du bas à 3 places (Recettes | + | Courses) */
+.tabbar { grid-template-columns: repeat(3, 1fr); }
