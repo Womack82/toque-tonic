@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.28";
+const VERSION = "v1.29";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -840,7 +840,24 @@ const ajoutIcone = document.getElementById("ajout-icone");
 const ajoutTitre = document.getElementById("ajout-titre");
 const ajoutDirect = document.getElementById("ajout-direct");
 // Recette : lien, note, et message sous le lien (lien non valide)
-const zoneRecette = document.getElementById("zone-recette");
+// Les 3 vues du calque (v1.29) : choix lien / photos / à la main
+const VUES_AJOUT = {
+  choix: document.getElementById("ajout-vue-choix"),
+  lien: document.getElementById("ajout-vue-lien"),
+  main: document.getElementById("ajout-vue-main"),
+};
+const boutonRetourAjout = document.getElementById("ajout-retour");
+const lienVersPhotos = document.getElementById("lien-vers-photos");
+// Toque&Tonic : la flèche du choix ramène au menu Recette / Cocktail ;
+// Foody n'a pas de menu (recettes seulement)
+const AVEC_MENU_CATEGORIES = true;
+let vueAjout = "choix";
+function montrerVueAjout(nom) {
+  vueAjout = nom;
+  for (const [cle, vue] of Object.entries(VUES_AJOUT)) vue.hidden = cle !== nom;
+  boutonRetourAjout.hidden = nom === "choix" && !AVEC_MENU_CATEGORIES;
+  boutonRetourAjout.setAttribute("aria-label", nom === "choix" ? "Retour aux catégories" : "Retour au choix");
+}
 const champLien = document.getElementById("champ-lien");
 const champNote = document.getElementById("champ-note");
 const messageColler = document.getElementById("message-coller");
@@ -913,10 +930,9 @@ function ouvrirAjout(type) {
   ajoutTitre.textContent = TITRES_AJOUT[type];
   champTitre.placeholder = INDICATIONS[type];
   champTitre.value = "";
-  ajoutDirect.hidden = false;
   champTitre.enterKeyHint = "done"; // touche « OK » du clavier
-  // Lien et note vides
-  zoneRecette.hidden = false;
+  // Lien et note vides ; on commence par le choix « lien ou photos »
+  montrerVueAjout("choix");
   champLien.value = "";
   champNote.value = "";
   messageColler.hidden = true;
@@ -925,10 +941,20 @@ function ouvrirAjout(type) {
   ajusterAuClavier();
   verrouillerPage();
   feuilleAjout.showModal();
-  // Focus dans le champ tout de suite (pendant l'appui) : c'est la condition
-  // pour que l'iPhone accepte d'ouvrir le clavier
-  champTitre.focus();
+  // Le clavier s'ouvrira au choix « Depuis un lien » ou « Écrire moi-même »
+  // (focus pendant l'appui : c'est la condition pour que l'iPhone l'accepte)
 }
+
+document.getElementById("choix-lien").addEventListener("click", () => {
+  montrerVueAjout("lien");
+  champLien.focus();
+});
+document.getElementById("choix-main").addEventListener("click", () => {
+  montrerVueAjout("main");
+  champTitre.focus();
+});
+// « Passe par des photos » : même chose que « Depuis des photos »
+lienVersPhotos.addEventListener("click", () => boutonOuvrirIa.click());
 
 function fermerAjout() {
   reinitialiserImport();
@@ -966,7 +992,16 @@ document.getElementById("bouton-ajouter").addEventListener("click", () => {
   else ouvrirMenu();
 });
 // Flèche de retour : on referme le calque et on revient au menu
+// (depuis le lien ou l'écriture à la main : retour au choix)
 document.getElementById("ajout-retour").addEventListener("click", () => {
+  if (vueAjout !== "choix") {
+    reinitialiserImport();
+    messageColler.hidden = true;
+    mettreEnAvant(null);
+    montrerVueAjout("choix");
+    return;
+  }
+  if (!AVEC_MENU_CATEGORIES) return;
   fermerAjout();
   ouvrirMenu();
 });
@@ -1035,6 +1070,8 @@ function proposerTitre(lien) {
 // Met un bouton en avant (orange) pour montrer l'étape suivante conseillée
 function mettreEnAvant(bouton) {
   for (const b of [boutonImporterLien, boutonOuvrirIa]) b.classList.toggle("mise-en-avant", b === bouton);
+  // Dans la vue du lien, « Passe par des photos » remplace « Depuis des photos »
+  lienVersPhotos.classList.toggle("mise-en-avant", bouton === boutonOuvrirIa);
 }
 
 // Lien collé ou tapé à la main : même proposition de titre.
@@ -1049,13 +1086,11 @@ champLien.addEventListener("input", (evenement) => {
   }
   if (evenement.inputType === "insertFromPaste") {
     const lien = lienValide(champLien.value);
-    if (lien) proposerTitre(lien);
     if (lien && estReseauSocial(lien)) conseillerIaPourReseauSocial();
   }
 });
 champLien.addEventListener("change", () => {
   const lien = lienValide(champLien.value);
-  if (lien) proposerTitre(lien);
   if (lien && estReseauSocial(lien)) conseillerIaPourReseauSocial();
 });
 
@@ -1068,7 +1103,7 @@ champLien.addEventListener("change", () => {
 // recette), un message simple : on peut toujours ajouter à la main.
 const CLE_RELAIS = "toque-tonic-relais";
 const DELAI_IMPORT = 12000; // 12 s : le relais abandonne lui-même au bout de 8 s
-const TEXTE_BOUTON_IMPORT = "Importer depuis le lien";
+const TEXTE_BOUTON_IMPORT = "Importer la recette";
 const MESSAGE_PAS_DE_RECETTE = "Je n'ai pas trouvé de recette sur cette page. Tu peux l'ajouter à la main.";
 
 // Ce qu'« Importer » a trouvé, en attendant « Ajouter » : { lien, titre, images, … }
@@ -1087,7 +1122,7 @@ function reinitialiserImport() {
 
 // Import impossible : on montre le message, et « Photos et texte (IA) »
 // passe en orange (l'IA peut lire des captures ou la légende copiée)
-const SUITE_ECHEC_IMPORT = " Essaie aussi « Photos et texte (IA) » avec des captures ou le texte de la recette.";
+const SUITE_ECHEC_IMPORT = " Essaie aussi « Passe par des photos » avec des captures ou le texte de la recette.";
 function echecImport(texte) {
   afficherMessage(texte + SUITE_ECHEC_IMPORT, false, messageImport);
   mettreEnAvant(boutonOuvrirIa);
@@ -1106,10 +1141,10 @@ const ROBOT_INSTAGRAM = "apify~instagram-scraper";
 const ROBOT_FACEBOOK = "apify~facebook-posts-scraper";
 const DELAI_APIFY = 100000; // 100 s : Apify abandonne lui-même au bout de 90 s
 const TEXTE_BOUTON_APIFY = "Lecture en cours… (1 minute au plus)";
-const MESSAGE_RESEAU_SOCIAL = "Instagram et Facebook ne laissent pas lire leurs publications. Copie la légende (menu « … » de la publication) ou fais des captures d'écran de la vidéo, puis touche « Photos et texte (IA) ». Le lien restera enregistré comme source. Pour un import automatique, ajoute une clé dans Réglages → Apify.";
-const MESSAGE_RESEAU_SOCIAL_APIFY = "Lien Instagram ou Facebook : touche « Importer depuis le lien ». Apify lit la publication (jusqu'à une minute), puis l'IA prépare la fiche.";
+const MESSAGE_RESEAU_SOCIAL = "Instagram et Facebook ne laissent pas lire leurs publications. Copie la légende (menu « … » de la publication) ou fais des captures d'écran de la vidéo, puis touche « Passe par des photos ». Le lien restera enregistré comme source. Pour un import automatique, ajoute une clé dans Réglages → Apify.";
+const MESSAGE_RESEAU_SOCIAL_APIFY = "Lien Instagram ou Facebook reconnu : touche « Importer la recette ». Apify lit la publication (jusqu'à une minute), puis l'IA prépare la fiche.";
 const MESSAGE_PAS_DE_GEMINI_RESEAU = "Ajoute d'abord ta clé Gemini dans Réglages → IA (Gemini) : c'est elle qui transforme la publication en fiche. Sans elle, Apify lirait le texte pour rien.";
-const MESSAGE_PAS_DE_TEXTE = "Je n'ai pas trouvé de texte dans cette publication : la recette est peut-être seulement dans la vidéo. Fais des captures d'écran, puis touche « Photos et texte (IA) ».";
+const MESSAGE_PAS_DE_TEXTE = "Je n'ai pas trouvé de texte dans cette publication : la recette est peut-être seulement dans la vidéo. Fais des captures d'écran, puis touche « Passe par des photos ».";
 
 function estReseauSocial(lien) {
   let hote;
@@ -1311,24 +1346,33 @@ async function importerDepuisLien() {
     nbEtapes ? pluriel(nbEtapes, "étape") : "",
     recette.images.length ? pluriel(recette.images.length, "photo") : "",
   ].filter(Boolean).join(", ");
-  afficherMessage(`✓ Recette trouvée${trouve ? ` : ${trouve}` : ""}. Touche « Ajouter » pour l'enregistrer.`, true, messageImport);
+  afficherMessage(`✓ Recette trouvée${trouve ? ` : ${trouve}` : ""}.`, true, messageImport);
+  // v1.29 : plus d'écran intermédiaire, la fiche est enregistrée et s'ouvre
+  // (le crayon permet de la vérifier et de la compléter)
+  if (champTitre.value.trim() === "") champTitre.value = recette.titre || domaine(lien);
+  ajouterTelQuel();
 }
 boutonImporterLien.addEventListener("click", importerDepuisLien);
 
 // Touche Entrée dans le titre ou le lien. Le formulaire a maintenant
 // plusieurs champs : le navigateur ne l'envoie plus tout seul, on le fait ici.
 // (Dans la note, Entrée passe simplement à la ligne.)
-for (const champ of [champTitre, champLien]) {
-  champ.addEventListener("keydown", (evenement) => {
-    if (evenement.key !== "Enter" || evenement.isComposing) return;
-    evenement.preventDefault();
-    formulaire.requestSubmit();
-  });
-}
+champTitre.addEventListener("keydown", (evenement) => {
+  if (evenement.key !== "Enter" || evenement.isComposing) return;
+  evenement.preventDefault();
+  formulaire.requestSubmit();
+});
+// Entrée dans le lien : lance l'import (v1.29)
+champLien.addEventListener("keydown", (evenement) => {
+  if (evenement.key !== "Enter" || evenement.isComposing) return;
+  evenement.preventDefault();
+  if (!boutonImporterLien.disabled) importerDepuisLien();
+});
 // Touche Entrée du clavier ou bouton « Ajouter » : ajoute la fiche
 formulaire.addEventListener("submit", (evenement) => {
   evenement.preventDefault(); // empêche la page de se recharger
-  ajouterTelQuel();
+  if (vueAjout === "lien") importerDepuisLien();
+  else if (vueAjout === "main") ajouterTelQuel();
 });
 ajoutDirect.addEventListener("click", ajouterTelQuel);
 

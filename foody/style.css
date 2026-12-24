@@ -2161,3 +2161,44 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
 
 /* Foody v1.3 : barre du bas à 3 places (Recettes | + | Courses) */
 .tabbar { grid-template-columns: repeat(3, 1fr); }
+
+/* ============================================================
+   Calque d'ajout en 2 étapes (Toque&Tonic v1.29, Foody v1.4) :
+   choix lien / photos, puis le lien (ou l'écriture à la main)
+   ============================================================ */
+.ajout-vue { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-3); flex-shrink: 0; }
+.ajout-question { margin: 0 0 var(--space-1); color: var(--ink-muted); font-size: 17px; }
+.choix-source {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 88px;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration) var(--easing), transform var(--duration) var(--easing);
+}
+.choix-source:active { background: var(--surface-high); transform: scale(0.99); }
+.choix-source-rond { flex: 0 0 52px; height: 52px; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; }
+.choix-source-rond .icone-svg { width: 26px; height: 26px; }
+.choix-source-lien { background: var(--primary-tint); color: var(--primary); }
+.choix-source-photos { background: var(--sage-tint); color: var(--on-sage-tint); }
+.choix-source-lien .icone-svg, .choix-source-photos .icone-svg { color: inherit; }
+.choix-source-textes { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.choix-source-titre { font: var(--text-card-title); }
+.choix-source-detail { font-size: 15px; line-height: 21px; color: var(--ink-muted); }
+.choix-source-chevron { flex-shrink: 0; width: 20px; height: 20px; color: var(--ink-muted); }
+.ajout-a-la-main { align-self: center; }
+.ajout-etiquette { color: var(--ink-muted); }
+.ajout-etapes { padding: var(--space-4); border-radius: var(--radius-card); background: var(--surface-low); }
+.ajout-etapes .t-libelle { margin: 0 0 var(--space-2); color: var(--ink-muted); }
+.ajout-etapes ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 22px; }
+.lien-vers-photos { align-self: center; text-transform: none; letter-spacing: 0; font: 400 16px/22px var(--font-serif); text-align: center; }
+.lien-vers-photos.mise-en-avant { background: var(--primary-tint); }
+.bouton-importer-lien.btn-principal:disabled { opacity: 0.6; cursor: progress; }

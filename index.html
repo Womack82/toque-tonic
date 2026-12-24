@@ -812,33 +812,67 @@
         </button>
       </div>
 
-      <!-- Champ de saisie ; « Ajouter » à droite pour Recette -->
-      <div class="ligne-saisie">
-        <input id="champ-titre" type="text" aria-labelledby="ajout-titre"
-               autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
-               enterkeyhint="done" placeholder="Nom de la recette">
-        <button type="button" id="ajout-direct" class="bouton-ajout-ligne" hidden>Ajouter</button>
+      <!-- Étape 1 (v1.29 / Foody v1.4) : d'où vient la recette ? -->
+      <div id="ajout-vue-choix" class="ajout-vue">
+        <p id="ajout-question" class="t-italique ajout-question">D'où vient ta recette ?</p>
+        <button type="button" id="choix-lien" class="choix-source">
+          <span class="choix-source-rond choix-source-lien">
+            <svg viewBox="0 0 24 24" class="icone-svg" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2 M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>
+          </span>
+          <span class="choix-source-textes">
+            <span class="choix-source-titre">Depuis un lien</span>
+            <span class="choix-source-detail">Instagram, Facebook ou un site de recettes</span>
+          </span>
+          <svg viewBox="0 0 24 24" class="icone-svg choix-source-chevron" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <!-- Photos : ouvre l'écran d'analyse avec l'IA (Gemini) -->
+        <button type="button" id="bouton-ouvrir-ia" class="choix-source">
+          <span class="choix-source-rond choix-source-photos">
+            <svg viewBox="0 0 24 24" class="icone-svg" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
+          </span>
+          <span class="choix-source-textes">
+            <span class="choix-source-titre">Depuis des photos</span>
+            <span class="choix-source-detail">Captures d'écran, livre de cuisine, carte du resto</span>
+          </span>
+          <svg viewBox="0 0 24 24" class="icone-svg choix-source-chevron" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button type="button" id="choix-main" class="btn btn-texte ajout-a-la-main">Écrire la recette moi-même</button>
       </div>
 
-      <!-- Recette et cocktail seulement : lien (facultatif) et note -->
-      <div id="zone-recette" class="zone-recette" hidden>
+      <!-- Étape 2 : coller le lien, puis « Importer la recette » -->
+      <div id="ajout-vue-lien" class="ajout-vue" hidden>
+        <label for="champ-lien" class="t-libelle ajout-etiquette">Lien de la recette</label>
         <div class="ligne-lien">
-          <input id="champ-lien" type="url" inputmode="url" aria-label="Lien de la recette (facultatif)"
+          <input id="champ-lien" type="url" inputmode="url"
                  autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-                 enterkeyhint="done" placeholder="Lien (facultatif)">
+                 enterkeyhint="go" placeholder="Colle le lien ici">
         </div>
         <!-- Message sous le lien (par exemple : lien non valide) -->
         <p id="message-coller" class="aide message-coller" role="status" hidden></p>
-        <!-- Importer : lit la recette de la page (via le relais) et remplit la fiche -->
-        <button type="button" id="bouton-importer-lien" class="bouton-contour bouton-importer-lien">
-          Importer depuis le lien
+        <!-- Importer : lit la recette (relais, ou Apify pour Instagram / Facebook) -->
+        <button type="button" id="bouton-importer-lien" class="btn btn-principal btn-bloc btn-grand bouton-importer-lien">
+          Importer la recette
         </button>
         <p id="message-import" class="message" role="status" hidden></p>
-        <!-- Photos et texte : ouvre l'écran d'analyse avec l'IA (Gemini) -->
-        <button type="button" id="bouton-ouvrir-ia" class="bouton-contour bouton-ouvrir-ia">
-          <svg viewBox="0 0 24 24" class="icone-svg" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
-          Photos et texte (IA)
-        </button>
+        <div class="ajout-etapes">
+          <p class="t-libelle">Ce qui va se passer</p>
+          <ol>
+            <li>La page ou la publication est lue (jusqu'à une minute)</li>
+            <li>La fiche est préparée : ingrédients, doses, étapes</li>
+            <li>Tu vérifies, tu complètes ce qui manque, puis tu enregistres</li>
+          </ol>
+        </div>
+        <button type="button" id="lien-vers-photos" class="btn btn-texte lien-vers-photos">La recette est seulement dans la vidéo ? Passe par des photos</button>
+      </div>
+
+      <!-- Étape 2 bis : écrire la recette soi-même (titre, note) -->
+      <div id="ajout-vue-main" class="ajout-vue" hidden>
+        <div class="ligne-saisie">
+          <input id="champ-titre" type="text" aria-labelledby="ajout-titre"
+                 autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"
+                 enterkeyhint="done" placeholder="Nom de la recette">
+          <button type="button" id="ajout-direct" class="bouton-ajout-ligne">Ajouter</button>
+        </div>
         <textarea id="champ-note" rows="3" maxlength="1000" aria-label="Note (facultatif)"
                   autocapitalize="sentences" placeholder="Note (facultatif)"></textarea>
       </div>
