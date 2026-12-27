@@ -52,6 +52,7 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.37 — Réglages → Relais : coche verte à droite de « Adresse du relais » quand une adresse est enregistrée ; « Enregistrer » grisé tant que le champ est vide
 - [x] v1.38 — Réglages → Apify et IA (Gemini) : coche verte à côté de « Clé Apify » / « Clé Gemini » quand une clé est enregistrée ; « Enregistrer » grisé tant que le champ est vide (Gemini : seulement s'il n'y a aucune clé enregistrée, pour pouvoir changer de modèle)
 - [x] v1.39 — IA (aussi Foody v1.12) : plus de bouton « Revérifier avec l'IA » ; la relecture (orthographe, unités, ordre des étapes, incohérences) est faite pendant l'analyse, pour tous les imports, sans jamais inventer d'étape (testé : étapes vides quand la publication n'en donne pas)
+- [x] v1.40 — IA (aussi Foody v1.13) : calories et macros traduites en français dans les notes (« Par portion : … calories, … g de protéines, … g de glucides, … g de lipides »), seulement si la publication les donne
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier
 
 ## Foody (version de Chloé, dossier foody/)
@@ -69,3 +70,4 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.10 — Vidéo des publications analysée et bouton « Revoir la vidéo », comme Toque&Tonic v1.36
 - [x] v1.11 — Réglages Relais, Apify et Gemini : coche verte quand c'est enregistré et « Enregistrer » grisé si le champ est vide, comme Toque&Tonic v1.37 et v1.38
 - [x] v1.12 — Relecture de l'IA faite pendant l'analyse, bouton « Revérifier » retiré, comme Toque&Tonic v1.39
+- [x] v1.13 — Macros traduites en français dans les notes, comme Toque&Tonic v1.40

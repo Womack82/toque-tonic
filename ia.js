@@ -219,7 +219,7 @@ const REGLES_FORMAT_IA = `Règles de format :
 // Ajout à la consigne quand le texte vient d'une publication Instagram ou Facebook
 const CONSIGNE_RESEAU_SOCIAL_IA = `Le texte collé est la légende d'une publication Instagram ou Facebook.
 - Ignore tout ce qui n'est pas la recette : émojis, hashtags, mentions (@…), appels à commenter, à partager ou à s'abonner, lignes de points ou de séparation, phrases publicitaires.
-- Calories, macros (protéines, glucides, lipides) et conseils de l'auteur vont dans "notes", jamais dans les ingrédients.
+- Calories, macros (protéines, glucides, lipides) et conseils de l'auteur vont dans "notes", jamais dans les ingrédients, et toujours en français : « Par portion : … calories, … g de protéines, … g de glucides, … g de lipides », seulement si les sources les donnent (protein → protéines, carbs → glucides, fat → lipides, fiber → fibres, sugar → sucres).
 - Écris toute la fiche en français, même si la publication est dans une autre langue ; garde le nom d'origine de la recette dans le titre si c'est un nom propre ou connu, sinon traduis-le.
 - Unités : tsp ou teaspoon → c. à café ; tbsp ou tablespoon → c. à soupe ; garde g, kg, ml, cl, l tels quels.
 - ingredients : un ingrédient par élément, avec sa dose dès qu'elle est écrite quelque part (dans la liste ou au milieu d'une phrase). Une précision (« coupé en dés », « ou paprika fumé ») reste dans "nom".
