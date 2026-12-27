@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.36";
+const VERSION = "v1.37";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -3195,6 +3195,13 @@ function lireCle(nomStockage) {
   const etatRelais = document.getElementById("etat-relais");
   const messageRelais = document.getElementById("message-relais");
   const boutonEffacerRelais = document.getElementById("bouton-effacer-relais");
+  const boutonEnregistrerRelais = document.getElementById("bouton-enregistrer-relais");
+  const relaisOk = document.getElementById("relais-ok");
+  // « Enregistrer » grisé tant que le champ est vide (v1.37)
+  const majBoutonRelais = () => {
+    boutonEnregistrerRelais.disabled = champRelais.value.trim() === "";
+  };
+  champRelais.addEventListener("input", majBoutonRelais);
 
   const afficherEtatRelais = () => {
     const adresse = lireCle(CLE_RELAIS);
@@ -3203,6 +3210,8 @@ function lireCle(nomStockage) {
       : "Aucun relais enregistré sur cet appareil : l'import de recettes est désactivé (l'ajout à la main reste possible).";
     champRelais.value = adresse;
     boutonEffacerRelais.hidden = !adresse;
+    relaisOk.hidden = !adresse; // coche verte à côté de « Adresse du relais »
+    majBoutonRelais();
   };
 
   formulaireRelais.addEventListener("submit", (evenement) => {

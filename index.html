@@ -236,12 +236,17 @@
             de cet appareil : jamais envoyée sur GitHub, jamais mise dans les exports.
           </p>
           <p id="etat-relais" class="aide"></p>
-          <label for="champ-relais" class="etiquette">Adresse du relais</label>
+          <!-- Coche verte quand une adresse est enregistrée (v1.37) -->
+          <label for="champ-relais" class="etiquette etiquette-avec-coche">Adresse du relais
+            <span id="relais-ok" class="reglage-ok" role="img" aria-label="Relais enregistré" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>
+            </span>
+          </label>
           <input id="champ-relais" class="champ-reglage" type="url" inputmode="url" autocomplete="off"
                  autocorrect="off" autocapitalize="off" spellcheck="false"
                  placeholder="https://mes-listes-relais.….workers.dev">
           <div class="boutons-sauvegarde">
-            <button type="submit">Enregistrer</button>
+            <button type="submit" id="bouton-enregistrer-relais">Enregistrer</button>
             <button type="button" id="bouton-effacer-relais">Effacer</button>
           </div>
           <p id="message-relais" class="message" role="status" hidden></p>
