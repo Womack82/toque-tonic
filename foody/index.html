@@ -476,6 +476,10 @@
         <div id="fiche-badges" class="fiche-badges"></div>
         <p id="fiche-numero-carnet" class="surtitre"></p>
         <h2 id="fiche-titre" class="t-ecran"></h2>
+        <!-- Recette d'Instagram ou de Facebook : revoir la vidéo d'origine (v1.36) -->
+        <a id="fiche-video" class="btn btn-secondaire fiche-video" target="_blank" rel="noopener" hidden>
+          <svg data-icone="ouvrir"></svg><span id="fiche-video-texte">Revoir la vidéo</span>
+        </a>
       </header>
 
       <!-- Grand emplacement photo (300 px) : photos qui défilent, ou cadre
@@ -704,6 +708,8 @@
           <h3><label for="ia-texte">Texte</label></h3>
           <textarea id="ia-texte" rows="6" maxlength="20000" autocapitalize="sentences"
                     placeholder="Colle ici une légende de vidéo, un texte copié d'une page…"></textarea>
+          <!-- Import Instagram / Facebook : la vidéo est aussi envoyée (v1.36) -->
+          <p id="ia-video" class="aide ia-video" hidden>La vidéo de la publication sera aussi regardée et écoutée par l'IA.</p>
           <label for="ia-lien" class="etiquette">Lien source (facultatif)</label>
           <input id="ia-lien" type="url" inputmode="url" autocomplete="off" autocorrect="off"
                  autocapitalize="off" spellcheck="false" placeholder="https://…">

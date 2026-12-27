@@ -2233,3 +2233,8 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
 .accueil-titre-ligne .accueil-titre { margin: 0; min-width: 0; }
 .accueil-titre-ligne .btn-texte { flex-shrink: 0; margin-right: calc(-1 * var(--space-3)); }
 #liste-recents { margin-top: var(--space-5); }
+
+/* Lien « Revoir la vidéo sur Instagram / Facebook » sous le titre de la fiche,
+   et note de l'écran de l'IA (Toque&Tonic v1.36, Foody v1.10) */
+.fiche-video { align-self: flex-start; margin-top: var(--space-3); }
+.ia-video { margin: var(--space-2) 0 0; }

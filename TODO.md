@@ -48,6 +48,7 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.33 — Calque d'ajout (aussi Foody v1.7) : à l'ouverture, le focus va sur le titre « Ajouter une recette » au lieu de la flèche de retour (plus d'anneau terracotta sur ce bouton)
 - [x] v1.34 — Accueil (aussi Foody v1.8) : bloc « Ajoutés récemment / Du plus récent au plus ancien » retiré, bouton « Trier » à droite du grand titre (l'ordre choisi reste lu par VoiceOver)
 - [x] v1.35 — IA (aussi Foody v1.9) : un titre de partie sans aucune étape dessous (ex. « Farce » quand la légende ne donne que les ingrédients) est retiré de la fiche
+- [x] v1.36 — Vidéo des publications (aussi Foody v1.10) : à l'import d'un lien Instagram / Facebook, la vidéo est téléchargée par l'iPhone et envoyée à Gemini avec le texte (envoi direct jusqu'à 14 Mo, sinon dépôt dans le service de fichiers de Gemini puis effacement juste après) ; si elle est illisible, fiche faite avec le texte seul et un avertissement ; sur la fiche, bouton « Revoir la vidéo sur Instagram / Facebook » ; correction : un lien tapé à la main n'empêche plus le premier appui sur « Importer la recette »
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier
 
 ## Foody (version de Chloé, dossier foody/)
@@ -62,3 +63,4 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.7 — Plus d'anneau sur le premier bouton du calque d'ajout, comme Toque&Tonic v1.33
 - [x] v1.8 — Bloc « Toutes mes recettes » retiré, « Trier » à droite de « Mes recettes », comme Toque&Tonic v1.34
 - [x] v1.9 — Titres de partie vides retirés des fiches créées par l'IA, comme Toque&Tonic v1.35
+- [x] v1.10 — Vidéo des publications analysée et bouton « Revoir la vidéo », comme Toque&Tonic v1.36

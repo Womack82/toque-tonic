@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.9";
+const VERSION = "v1.10";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « foody » : Wodo est publiée sur le même site
@@ -1209,10 +1209,9 @@ champLien.addEventListener("input", (evenement) => {
     if (lien && estReseauSocial(lien)) conseillerIaPourReseauSocial();
   }
 });
-champLien.addEventListener("change", () => {
-  const lien = lienValide(champLien.value);
-  if (lien && estReseauSocial(lien)) conseillerIaPourReseauSocial();
-});
+// (Plus de message quand le champ perd le focus, v1.36 : il faisait remonter
+// le calque pendant l'appui sur « Importer la recette », qui était manqué.
+// Un lien tapé à la main reçoit le message au moment de l'import.)
 
 // --- Recette, cocktail : « Importer depuis le lien » ---
 // 1. l'app demande la page au relais (Réglages → Relais) ;
@@ -1340,12 +1339,31 @@ async function lireTexteReseauSocial(lien, cle, signal) {
     throw new ErreurApify("reseau");
   }
   const premier = Array.isArray(resultats) ? resultats[0] : null;
-  if (!premier || typeof premier !== "object") return "";
+  if (!premier || typeof premier !== "object") return { texte: "", video: "" };
   // Instagram : « caption » ; Facebook : « message.text » (ou « text »)
   const texte = instagram
     ? premier.caption
     : (premier.message && premier.message.text) || premier.text;
-  return typeof texte === "string" ? texte.trim() : "";
+  // Vidéo (v1.36) : Instagram « videoUrl » ; Facebook, la version la plus
+  // légère (« browser_native_sd_url »), rangée plus profond dans la réponse
+  const video = instagram
+    ? premier.videoUrl
+    : chercherValeur(premier, "browser_native_sd_url") || chercherValeur(premier, "browser_native_hd_url");
+  return {
+    texte: typeof texte === "string" ? texte.trim() : "",
+    video: typeof video === "string" ? lienValide(video) || "" : "",
+  };
+}
+
+// Cherche la première valeur texte d'une clé dans un objet imbriqué
+function chercherValeur(objet, cle, profondeur = 0) {
+  if (!objet || typeof objet !== "object" || profondeur > 12) return "";
+  if (typeof objet[cle] === "string") return objet[cle];
+  for (const valeur of Object.values(objet)) {
+    const trouvee = chercherValeur(valeur, cle, profondeur + 1);
+    if (trouvee) return trouvee;
+  }
+  return "";
 }
 
 // Ce qui a été tapé dans le calque d'ajout, pour le calque de l'IA.
@@ -1373,12 +1391,12 @@ async function importerReseauSocial(lien) {
   boutonImporterLien.disabled = true;
   boutonImporterLien.textContent = TEXTE_BOUTON_APIFY;
 
-  let texte = "";
+  let lu = { texte: "", video: "" };
   let erreur = null;
   const controle = new AbortController();
   const minuteur = setTimeout(() => controle.abort(), DELAI_APIFY);
   try {
-    texte = await lireTexteReseauSocial(lien, cle, controle.signal);
+    lu = await lireTexteReseauSocial(lien, cle, controle.signal);
   } catch (e) {
     erreur = e instanceof ErreurApify ? e.code : "reseau";
   } finally {
@@ -1392,13 +1410,14 @@ async function importerReseauSocial(lien) {
     echecImport(MESSAGES_APIFY[erreur]);
     return;
   }
-  if (!texte) {
+  if (!lu.texte && !lu.video) {
     afficherMessage(MESSAGE_PAS_DE_TEXTE, false, messageImport);
     mettreEnAvant(boutonOuvrirIa);
     return;
   }
   const type = categorieChoisie();
-  const depart = { ...departDepuisAjout(), texte, reseauSocial: true };
+  // La vidéo (si la publication en a une) est analysée avec le texte (v1.36)
+  const depart = { ...departDepuisAjout(), texte: lu.texte, video: lu.video, reseauSocial: true };
   fermerAjout();
   ouvrirIa(type, depart);
   iaAnalyser.click();
@@ -1621,6 +1640,15 @@ function afficherFiche() {
   }
   ficheNumeroCarnet.textContent = `Mon carnet · N° ${numeroDansCarnet(el)}`;
   ficheTitre.textContent = el.titre;
+  // Recette venue d'Instagram ou de Facebook : lien pour revoir la vidéo (v1.36)
+  const ficheVideo = document.getElementById("fiche-video");
+  const lienSocial = el.lien && estReseauSocial(el.lien) ? el.lien : "";
+  ficheVideo.hidden = !lienSocial;
+  if (lienSocial) {
+    ficheVideo.href = lienSocial;
+    document.getElementById("fiche-video-texte").textContent =
+      `Revoir la vidéo sur ${estInstagram(lienSocial) ? "Instagram" : "Facebook"}`;
+  }
 
   afficherPhotos(el);
   majBoutonsPhotoFiche(el);
@@ -2284,7 +2312,7 @@ let iaOuverture = 0;            // change à chaque ouverture / fermeture de la 
 let iaEnregistrement = false;   // « Enregistrer » en cours (pas de double appui)
 let iaPhotoChoisie = 0;         // photo à garder (si la case est cochée)
 // Ce qui avait été tapé dans le calque d'ajout avant d'ouvrir cette page
-let iaDepart = { titre: "", note: "" };
+let iaDepart = { titre: "", note: "", video: "" };
 // Ingrédients tels que renvoyés par Gemini : chaque ligne restée identique
 // dans le brouillon garde sa quantité détaillée
 let iaReference = { lignes: [], detail: [] };
@@ -2328,7 +2356,9 @@ function ouvrirIa(type, depart = {}) {
   iaLien.value = depart.lien || "";
   iaTexte.value = (depart.texte || "").slice(0, LIMITES_IA.texte);
   majAnalyserIa();
-  iaDepart = { titre: depart.titre || "", note: depart.note || "", reseauSocial: depart.reseauSocial === true };
+  iaDepart = { titre: depart.titre || "", note: depart.note || "", reseauSocial: depart.reseauSocial === true, video: depart.video || "" };
+  document.getElementById("ia-video").hidden = !iaDepart.video;
+  majAnalyserIa();
   montrerVueIa("saisie");
   verrouillerPage();
   pageIa.showModal();
@@ -2396,7 +2426,7 @@ function afficherMiniaturesIa() {
 
 // « Analyser » : actif dès qu'il y a une photo ou du texte
 function majAnalyserIa() {
-  iaAnalyser.disabled = iaPreparation || (iaPhotos.length === 0 && iaTexte.value.trim() === "");
+  iaAnalyser.disabled = iaPreparation || (iaPhotos.length === 0 && iaTexte.value.trim() === "" && !iaDepart.video);
 }
 iaTexte.addEventListener("input", majAnalyserIa);
 
@@ -2511,14 +2541,15 @@ document.getElementById("ia-annuler").addEventListener("click", () => {
 iaAnalyser.addEventListener("click", () => {
   iaMessage.hidden = true;
   const texte = iaTexte.value.trim().slice(0, LIMITES_IA.texte);
-  if (iaPreparation || (iaPhotos.length === 0 && texte === "")) return;
+  if (iaPreparation || (iaPhotos.length === 0 && texte === "" && !iaDepart.video)) return;
   if (lireCleGemini() === "") {
     afficherMessage(MESSAGES_IA["pas-de-cle"], false, iaMessage);
     return;
   }
   const photos = iaPhotos.map((photo) => photo.fichier);
-  lancerAppelIa("Analyse en cours… (1 min 30 au plus)", "saisie", iaMessage, async (signal) => {
-    const fiche = await analyserAvecGemini({ type: iaType, photos, texte, reseauSocial: iaDepart.reseauSocial }, signal);
+  const enAttente = iaDepart.video ? "Lecture de la vidéo et analyse… (2 minutes au plus)" : "Analyse en cours… (1 min 30 au plus)";
+  lancerAppelIa(enAttente, "saisie", iaMessage, async (signal) => {
+    const fiche = await analyserAvecGemini({ type: iaType, photos, texte, reseauSocial: iaDepart.reseauSocial, video: iaDepart.video }, signal);
     if (signal.aborted) throw new ErreurIa("annule");
     remplirBrouillonIa(fiche, true);
   });

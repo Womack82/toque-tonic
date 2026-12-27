@@ -39,6 +39,12 @@ try {
   // mémoire indisponible : rien à faire
 }
 const ADRESSE_GEMINI = "https://generativelanguage.googleapis.com/v1beta/models/";
+// Vidéos (v1.36) : envoi direct jusqu'à 14 Mo, sinon dépôt chez Google
+// (service de fichiers de Gemini, effacé juste après l'analyse)
+const ADRESSE_DEPOT_GEMINI = "https://generativelanguage.googleapis.com/upload/v1beta/files";
+const ADRESSE_FICHIERS_GEMINI = "https://generativelanguage.googleapis.com/v1beta/";
+const VIDEO_MAX_DIRECT = 14 * 1024 * 1024;
+const VIDEO_MAX = 100 * 1024 * 1024;
 const DELAI_GEMINI = 90000; // 90 secondes (texte long à traduire : 45 s ne suffisaient pas, v1.26)
 
 const LIMITES_IA = {
@@ -100,6 +106,7 @@ const MESSAGES_IA = {
   requete: "Gemini n'a pas accepté la demande. Essaie avec d'autres photos ou un texte plus court.",
   image: "Impossible de lire cette image sur cet appareil (format non pris en charge).",
   illisible: MESSAGE_ILLISIBLE,
+  video: "Je n'ai pas pu lire la vidéo de cette publication. Fais des captures d'écran et ajoute-les avec « Ajouter une photo ».",
 };
 const messageIa = (erreur) => MESSAGES_IA[erreur && erreur.code] || MESSAGE_ILLISIBLE;
 
@@ -335,19 +342,102 @@ async function demanderFicheGemini(morceaux, consigne, signalAnnuler) {
 }
 
 // Analyse : photos (fichiers JPEG déjà réduits) et texte collé, dans l'ordre d'ajout
-async function analyserAvecGemini({ type, photos, texte, reseauSocial = false }, signalAnnuler) {
+async function analyserAvecGemini({ type, photos, texte, reseauSocial = false, video = "" }, signalAnnuler) {
   const morceaux = [{ text: `Catégorie choisie dans l'app : ${type}.` }];
   for (let i = 0; i < photos.length; i++) {
     const dataUrl = await fichierEnDataUrl(photos[i]);
     morceaux.push({ text: `Photo ${i + 1} :` });
     morceaux.push({ inlineData: { mimeType: "image/jpeg", data: dataUrl.slice(dataUrl.indexOf(",") + 1) } });
   }
+  // Vidéo de la publication (v1.36) : si elle ne peut pas être lue, la fiche
+  // est faite avec le texte seul et un avertissement le signale
+  let videoPreparee = null;
+  if (video) {
+    videoPreparee = await preparerVideoGemini(video, signalAnnuler);
+    if (videoPreparee) {
+      morceaux.push({ text: "Vidéo de la publication (écoute ce qui est dit, lis le texte affiché, regarde les gestes et les quantités) :" });
+      morceaux.push(videoPreparee.morceau);
+    } else if (!texte && photos.length === 0) {
+      throw new ErreurIa("video");
+    }
+  }
   if (texte) morceaux.push({ text: `Texte collé :\n${texte}` });
   const consigne = reseauSocial ? `${CONSIGNE_ANALYSE_IA}\n\n${CONSIGNE_RESEAU_SOCIAL_IA}` : CONSIGNE_ANALYSE_IA;
-  const brut = await demanderFicheGemini(morceaux, consigne, signalAnnuler);
+  let brut;
+  try {
+    brut = await demanderFicheGemini(morceaux, consigne, signalAnnuler);
+  } finally {
+    if (videoPreparee && videoPreparee.nom) effacerFichierGemini(videoPreparee.nom);
+  }
   const fiche = nettoyerFicheIa(brut, type);
   if (!fiche) throw new ErreurIa("illisible");
+  if (video && !videoPreparee) fiche.avertissements.unshift("La vidéo n'a pas pu être lue : la fiche vient du texte seul.");
   return fiche;
+}
+
+// Télécharge la vidéo (Instagram et Facebook l'autorisent depuis une page
+// web) et la prépare pour Gemini : envoi direct si elle est légère, sinon
+// dépôt dans le service de fichiers de Gemini. Renvoie { morceau, nom }
+// (nom : fichier déposé à effacer après), ou null si elle est illisible.
+async function preparerVideoGemini(adresse, signalAnnuler) {
+  const cle = lireCleGemini();
+  try {
+    const reponse = await fetch(adresse, { signal: signalAnnuler, credentials: "omit", cache: "no-store" });
+    if (!reponse.ok) return null;
+    const video = await reponse.blob();
+    if (video.size === 0 || video.size > VIDEO_MAX) return null;
+    const type = video.type && video.type.startsWith("video/") ? video.type : "video/mp4";
+    if (video.size <= VIDEO_MAX_DIRECT) {
+      const dataUrl = await fichierEnDataUrl(video);
+      return { morceau: { inlineData: { mimeType: type, data: dataUrl.slice(dataUrl.indexOf(",") + 1) } }, nom: null };
+    }
+    // 1. On annonce le fichier, Google répond avec une adresse de dépôt
+    const debut = await fetch(ADRESSE_DEPOT_GEMINI, {
+      method: "POST",
+      signal: signalAnnuler,
+      headers: {
+        "x-goog-api-key": cle,
+        "X-Goog-Upload-Protocol": "resumable",
+        "X-Goog-Upload-Command": "start",
+        "X-Goog-Upload-Header-Content-Length": String(video.size),
+        "X-Goog-Upload-Header-Content-Type": type,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ file: { display_name: "recette" } }),
+    });
+    const adresseDepot = debut.headers.get("X-Goog-Upload-URL");
+    if (!debut.ok || !adresseDepot) return null;
+    // 2. On envoie la vidéo
+    const envoi = await fetch(adresseDepot, {
+      method: "POST",
+      signal: signalAnnuler,
+      headers: { "X-Goog-Upload-Offset": "0", "X-Goog-Upload-Command": "upload, finalize" },
+      body: video,
+    });
+    const fichier = envoi.ok ? (await envoi.json()).file : null;
+    if (!fichier || !fichier.name || !fichier.uri) return null;
+    // 3. On attend que Google l'ait préparée (une minute au plus)
+    let etat = fichier.state;
+    const limite = Date.now() + 60000;
+    while (etat === "PROCESSING" && Date.now() < limite) {
+      await new Promise((fin) => setTimeout(fin, 2000));
+      const suivi = await fetch(ADRESSE_FICHIERS_GEMINI + fichier.name, { headers: { "x-goog-api-key": cle }, signal: signalAnnuler });
+      etat = suivi.ok ? (await suivi.json()).state : "FAILED";
+    }
+    if (etat !== "ACTIVE") {
+      effacerFichierGemini(fichier.name);
+      return null;
+    }
+    return { morceau: { fileData: { mimeType: type, fileUri: fichier.uri } }, nom: fichier.name };
+  } catch {
+    if (signalAnnuler && signalAnnuler.aborted) throw new ErreurIa("annule");
+    return null;
+  }
+}
+
+// Efface une vidéo déposée chez Google (sinon effacée d'office après 48 h)
+function effacerFichierGemini(nom) {
+  fetch(ADRESSE_FICHIERS_GEMINI + nom, { method: "DELETE", headers: { "x-goog-api-key": lireCleGemini() } }).catch(() => {});
 }
 
 // Revérification : la fiche telle qu'elle est dans le brouillon (texte seulement)
