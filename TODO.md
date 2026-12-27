@@ -50,6 +50,7 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.35 — IA (aussi Foody v1.9) : un titre de partie sans aucune étape dessous (ex. « Farce » quand la légende ne donne que les ingrédients) est retiré de la fiche
 - [x] v1.36 — Vidéo des publications (aussi Foody v1.10) : à l'import d'un lien Instagram / Facebook, la vidéo est téléchargée par l'iPhone et envoyée à Gemini avec le texte (envoi direct jusqu'à 14 Mo, sinon dépôt dans le service de fichiers de Gemini puis effacement juste après) ; si elle est illisible, fiche faite avec le texte seul et un avertissement ; sur la fiche, bouton « Revoir la vidéo sur Instagram / Facebook » ; correction : un lien tapé à la main n'empêche plus le premier appui sur « Importer la recette »
 - [x] v1.37 — Réglages → Relais : coche verte à droite de « Adresse du relais » quand une adresse est enregistrée ; « Enregistrer » grisé tant que le champ est vide
+- [x] v1.38 — Réglages → Apify et IA (Gemini) : coche verte à côté de « Clé Apify » / « Clé Gemini » quand une clé est enregistrée ; « Enregistrer » grisé tant que le champ est vide (Gemini : seulement s'il n'y a aucune clé enregistrée, pour pouvoir changer de modèle)
 - [ ] Refonte : tester sur l'iPhone (mode cuisine, écran allumé, minuteur, photo), puis fusionner la branche « refonte-da » dans « main » pour publier
 
 ## Foody (version de Chloé, dossier foody/)
@@ -65,3 +66,4 @@ on coche la case `[x]`, on la déplace dans « Fait » et on fait un commit Git.
 - [x] v1.8 — Bloc « Toutes mes recettes » retiré, « Trier » à droite de « Mes recettes », comme Toque&Tonic v1.34
 - [x] v1.9 — Titres de partie vides retirés des fiches créées par l'IA, comme Toque&Tonic v1.35
 - [x] v1.10 — Vidéo des publications analysée et bouton « Revoir la vidéo », comme Toque&Tonic v1.36
+- [x] v1.11 — Réglages Relais, Apify et Gemini : coche verte quand c'est enregistré et « Enregistrer » grisé si le champ est vide, comme Toque&Tonic v1.37 et v1.38

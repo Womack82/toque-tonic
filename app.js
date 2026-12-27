@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.37";
+const VERSION = "v1.38";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -3288,6 +3288,11 @@ function lireCle(nomStockage) {
   const messageApify = document.getElementById("message-apify");
   const boutonEnregistrerApify = document.getElementById("bouton-enregistrer-apify");
   const boutonEffacerApify = document.getElementById("bouton-effacer-apify");
+  // « Enregistrer » grisé tant que le champ de la clé est vide
+  const majBoutonApify = () => {
+    boutonEnregistrerApify.disabled = champCleApify.value.trim() === "";
+  };
+  champCleApify.addEventListener("input", majBoutonApify);
 
   const afficherEtatApify = () => {
     const presente = lireCle(CLE_APIFY) !== "";
@@ -3295,6 +3300,8 @@ function lireCle(nomStockage) {
       ? "Une clé Apify est enregistrée sur cet appareil : l'import depuis Instagram et Facebook est activé."
       : "Aucune clé Apify enregistrée sur cet appareil : l'import depuis Instagram et Facebook est désactivé.";
     boutonEffacerApify.hidden = !presente;
+    document.getElementById("apify-ok").hidden = !presente; // coche verte
+    majBoutonApify();
   };
 
   // Enregistrer : on vérifie d'abord la clé auprès d'Apify (gratuit)
@@ -3359,6 +3366,12 @@ function lireCle(nomStockage) {
   const messageGemini = document.getElementById("message-gemini");
   const boutonEnregistrerGemini = document.getElementById("bouton-enregistrer-gemini");
   const boutonEffacerGemini = document.getElementById("bouton-effacer-gemini");
+  // « Enregistrer » grisé tant qu'il n'y a ni clé tapée ni clé enregistrée
+  // (avec une clé enregistrée, il sert aussi à changer de modèle)
+  const majBoutonGemini = () => {
+    boutonEnregistrerGemini.disabled = champCleGemini.value.trim() === "" && lireCleGemini() === "";
+  };
+  champCleGemini.addEventListener("input", majBoutonGemini);
   document.getElementById("aide-modele-gemini").textContent =
     `Par défaut : ${MODELE_GEMINI_DEFAUT} (rapide et peu coûteux). Les noms possibles sont sur ai.google.dev/gemini-api/docs/models.`;
   champModeleGemini.placeholder = MODELE_GEMINI_DEFAUT;
@@ -3370,6 +3383,8 @@ function lireCle(nomStockage) {
       : "Aucune clé Gemini enregistrée sur cet appareil : l'ajout par photos et texte est désactivé.";
     champModeleGemini.value = lireModeleGemini();
     boutonEffacerGemini.hidden = !presente;
+    document.getElementById("gemini-ok").hidden = !presente; // coche verte
+    majBoutonGemini();
   };
 
   // Enregistrer : on vérifie d'abord la clé et le modèle auprès de Google.

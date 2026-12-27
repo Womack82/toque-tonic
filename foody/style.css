@@ -2238,3 +2238,10 @@ form.edition .ia-photo-choix input { min-height: 0; box-shadow: none; }
    et note de l'écran de l'IA (Toque&Tonic v1.36, Foody v1.10) */
 .fiche-video { align-self: flex-start; margin-top: var(--space-3); }
 .ia-video { margin: var(--space-2) 0 0; }
+
+/* Réglages : coche verte quand une adresse ou une clé est enregistrée,
+   « Enregistrer » grisé tant que le champ est vide (Foody v1.11) */
+.etiquette-avec-coche { display: flex; align-items: center; gap: var(--space-2); }
+.reglage-ok { display: inline-flex; width: 20px; height: 20px; border-radius: var(--radius-full); background: var(--sage); color: var(--on-primary); align-items: center; justify-content: center; }
+.reglage-ok svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.boutons-sauvegarde button[type="submit"]:disabled { opacity: 0.45; cursor: default; filter: none; transform: none; }
