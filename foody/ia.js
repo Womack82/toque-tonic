@@ -404,7 +404,10 @@ function nettoyerFicheIa(brut, typeDemande) {
       return titre ? `# ${titre}` : "";
     }
     return nettoyerEtape(brute);
-  }).filter(Boolean).slice(0, LIMITES_FICHE.etapes);
+  }).filter(Boolean).slice(0, LIMITES_FICHE.etapes)
+    // Un titre de partie sans aucune étape dessous (avant le titre suivant
+    // ou la fin) est retiré : « # Farce » seul n'apporte rien (v1.35)
+    .filter((etape, i, liste) => !etape.startsWith("# ") || (i + 1 < liste.length && !liste[i + 1].startsWith("# ")));
 
   const fiche = {
     type: "recette", // Foody : jamais de cocktail
