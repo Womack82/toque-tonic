@@ -11,7 +11,7 @@
 // Sécurité :
 // - la clé est envoyée dans l'en-tête « x-goog-api-key », jamais dans
 //   l'adresse ; elle n'apparaît dans aucun message ni aucun journal ;
-// - rien n'est envoyé sans un appui sur « Analyser » ou « Revérifier » ;
+// - rien n'est envoyé sans un appui sur « Analyser » ;
 // - tout le texte renvoyé par Gemini est nettoyé (aucun HTML) et
 //   affiché avec textContent par app.js.
 // ============================================================
@@ -226,14 +226,12 @@ const CONSIGNE_RESEAU_SOCIAL_IA = `Le texte collé est la légende d'une publica
 - etapes : réécris la préparation en étapes claires, à l'infinitif (« Faire revenir les lardons »), une action par étape, en gardant les temps, les feux et les températures indiqués. Si la recette a plusieurs parties (par exemple une sauce et une garniture), commence chaque partie par un titre "# Nom de la partie", traduit en français (« Honey Garlic Chicken » → « # Poulet au miel et à l'ail »). « Serve & enjoy » ou « Bon appétit » ne font pas une étape.
 - N'invente aucune dose, aucun temps, aucune étape : ce qui manque va dans "manquants". Une étape sous-entendue (par exemple cuire les pâtes) n'est pas ajoutée à "etapes" : elle est seulement signalée dans "manquants".`;
 
+// L'avant-dernière phrase remplace l'ancien bouton « Revérifier avec l'IA »
+// (Toque&Tonic v1.39, Foody v1.12) : tout se fait en une seule analyse.
 const CONSIGNE_ANALYSE_IA = `Tu lis une recette de cuisine ou de cocktail à partir de photos et / ou d'un texte collé.
 Ces éléments décrivent une seule recette (ou un seul cocktail). Fusionne-les, ne duplique pas les informations, et n'invente rien.
 En cas de contradiction entre une photo et le texte collé, garde la valeur du texte collé et signale le conflit dans "avertissements".
-${REGLES_FORMAT_IA}`;
-
-const CONSIGNE_REVERIFICATION_IA = `Voici une fiche de recette (ou de cocktail) au format JSON, déjà relue par une personne.
-Corrige les fautes d'orthographe, harmonise les unités (recette : g, kg, ml, cl, l, c. à café, c. à soupe… ; cocktail : oz), mets les étapes dans un ordre logique et signale dans "avertissements" toute incohérence (ingrédient utilisé dans les étapes mais absent de la liste, quantité étrange, temps manquant…).
-N'invente rien : n'ajoute aucun ingrédient ni aucune étape, ne change pas les quantités (sauf pour convertir une unité), garde le titre, le type et les notes.
+Avant de répondre, relis toi-même ta fiche : corrige les fautes d'orthographe, harmonise les unités, remets dans un ordre logique les étapes qui sont dans les sources, et signale dans "avertissements" toute incohérence (ingrédient utilisé dans les étapes mais absent de la liste, quantité étrange…). Cette relecture n'ajoute jamais d'ingrédient ni d'étape : si les sources ne décrivent pas la préparation, "etapes" reste vide ([]) et le manque va dans "manquants".
 ${REGLES_FORMAT_IA}`;
 
 // Code d'erreur à partir de la réponse HTTP de Gemini
@@ -438,15 +436,6 @@ async function preparerVideoGemini(adresse, signalAnnuler) {
 // Efface une vidéo déposée chez Google (sinon effacée d'office après 48 h)
 function effacerFichierGemini(nom) {
   fetch(ADRESSE_FICHIERS_GEMINI + nom, { method: "DELETE", headers: { "x-goog-api-key": lireCleGemini() } }).catch(() => {});
-}
-
-// Revérification : la fiche telle qu'elle est dans le brouillon (texte seulement)
-async function reverifierAvecGemini(fiche, signalAnnuler) {
-  const morceaux = [{ text: `Fiche à revérifier :\n${JSON.stringify(fiche)}` }];
-  const brut = await demanderFicheGemini(morceaux, CONSIGNE_REVERIFICATION_IA, signalAnnuler);
-  const propre = nettoyerFicheIa(brut, fiche.type);
-  if (!propre) throw new ErreurIa("illisible");
-  return propre;
 }
 
 // --- 4. Vérifier et nettoyer la réponse -----------------------------

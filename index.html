@@ -671,7 +671,7 @@
   </dialog>
 
   <!-- Ajout avec l'IA (Gemini) : photos et / ou texte → brouillon → Enregistrer.
-       Rien n'est envoyé sans un appui sur « Analyser » ou « Revérifier » ;
+       Rien n'est envoyé sans un appui sur « Analyser » ;
        rien n'est enregistré sans un appui sur « Enregistrer ».
        Tout le texte est mis par app.js avec textContent ou dans des champs. -->
   <dialog id="page-ia" class="fiche-page page-ia" aria-labelledby="ia-titre">
@@ -806,7 +806,6 @@
         <p id="ia-message-brouillon" class="message" role="status" hidden></p>
         <div class="boutons-actions ia-boutons">
           <button type="submit" id="ia-enregistrer" class="bouton-action principal">Enregistrer</button>
-          <button type="button" id="ia-reverifier" class="bouton-contour">Revérifier avec l'IA</button>
           <button type="button" id="ia-retour-saisie" class="bouton-action">Retour aux photos et au texte</button>
         </div>
       </form>

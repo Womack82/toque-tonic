@@ -7,7 +7,7 @@
 // ⚠️ Doit toujours être le même que NOM_CACHE dans service-worker.js
 // Chaque changement, quel qu'il soit, ajoute 1 au second numéro
 // (v1.0 → v1.1 → v1.2…).
-const VERSION = "v1.38";
+const VERSION = "v1.39";
 
 // Noms sous lesquels on range les données dans la mémoire du téléphone.
 // Ils commencent par « toque-tonic » : Wodo est publiée sur le même site
@@ -2686,41 +2686,6 @@ function lireBrouillonIa() {
     lien,
   };
 }
-
-// « Revérifier avec l'IA » : renvoie la fiche actuelle (texte seulement)
-document.getElementById("ia-reverifier").addEventListener("click", () => {
-  iaMessageBrouillon.hidden = true;
-  const b = lireBrouillonIa();
-  if (b.erreur) {
-    afficherMessage(b.erreur, false, iaMessageBrouillon);
-    return;
-  }
-  if (lireCleGemini() === "") {
-    afficherMessage(MESSAGES_IA["pas-de-cle"], false, iaMessageBrouillon);
-    return;
-  }
-  const fiche = {
-    type: b.type,
-    titre: b.titre,
-    portions: b.portions ?? null,
-    tempsPreparation: b.tempsPreparation ?? null,
-    tempsCuisson: b.tempsCuisson ?? null,
-    verre: b.verre,
-    methode: b.methode,
-    alcoolBase: b.alcoolBase,
-    ingredients: b.ingredients.map((ligne, i) => {
-      const d = b.ingredientsDetail && b.ingredientsDetail[i];
-      return d ? { quantite: d.q, unite: d.u, nom: d.n } : { quantite: null, unite: "", nom: ligne };
-    }),
-    etapes: b.etapes,
-    notes: b.note,
-  };
-  lancerAppelIa("Revérification en cours… (1 min 30 au plus)", "brouillon", iaMessageBrouillon, async (signal) => {
-    const corrigee = await reverifierAvecGemini(fiche, signal);
-    if (signal.aborted) throw new ErreurIa("annule");
-    remplirBrouillonIa(corrigee, false);
-  });
-});
 
 document.getElementById("ia-retour-saisie").addEventListener("click", () => {
   iaMessage.hidden = true;
